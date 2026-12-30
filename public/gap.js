@@ -133,7 +133,6 @@ function render({ deficit, withExercise, mock }) {
 
   rollTo($('gap-now'), now);
   rollTo($('gap-move'), move);
-  $('gap-plus').textContent = `+${extra}`;
 
   renderBowls(now);
   $('gap-now-hint').textContent = mock

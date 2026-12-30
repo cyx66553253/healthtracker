@@ -362,16 +362,21 @@
 
       <div class="gap-result" id="gap-result" hidden>
         <section class="gap-card gap-card--now">
-          <p class="gap-card__label">现在还能吃</p>
+          <svg class="gap-card__mark" aria-hidden="true"><use href="#bowl" /></svg>
+          <div class="gap-card__head">
+            <span class="gap-card__chip" aria-hidden="true"><svg><use href="#bowl" /></svg></span>
+            <p class="gap-card__label">现在还能吃</p>
+          </div>
           <p class="gap-card__value"><strong id="gap-now">0</strong><span> kcal</span></p>
           <div class="gap-bowls" id="gap-bowls" aria-hidden="true"></div>
           <p class="gap-card__hint" id="gap-now-hint"></p>
         </section>
 
         <section class="gap-card gap-card--move">
-          <div class="gap-card__row">
+          <svg class="gap-card__mark" aria-hidden="true"><use href="#dumbbell" /></svg>
+          <div class="gap-card__head">
+            <span class="gap-card__chip" aria-hidden="true"><svg><use href="#dumbbell" /></svg></span>
             <p class="gap-card__label">运动一下还能吃</p>
-            <span class="gap-plus" id="gap-plus">+250</span>
           </div>
           <p class="gap-card__value"><strong id="gap-move">0</strong><span> kcal</span></p>
           <div class="gap-bar" aria-hidden="true">

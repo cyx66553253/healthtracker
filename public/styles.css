@@ -1606,10 +1606,56 @@ body {
   animation-delay: 0.12s;
 }
 
-.gap-card__row {
+/* subtle decoration: a white icon chip by the label, a faint tilted icon in the corner */
+.gap-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.gap-card > :not(.gap-card__mark) {
+  position: relative;
+}
+
+.gap-card__mark {
+  position: absolute;
+  right: -16px;
+  bottom: -20px;
+  width: 104px;
+  height: 104px;
+  opacity: 0.09;
+  transform: rotate(-14deg);
+  pointer-events: none;
+}
+
+.gap-card--now .gap-card__mark,
+.gap-card--now .gap-card__chip svg {
+  fill: var(--accent);
+}
+
+.gap-card--move .gap-card__mark,
+.gap-card--move .gap-card__chip svg {
+  fill: #4a8de8;
+}
+
+.gap-card__head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 8px;
+}
+
+.gap-card__chip {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 6px rgba(74, 59, 55, 0.06);
+}
+
+.gap-card__chip svg {
+  width: 18px;
+  height: 18px;
 }
 
 .gap-card__label {
@@ -1691,16 +1737,6 @@ body {
     opacity: 1;
     transform: none;
   }
-}
-
-.gap-plus {
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #8fc8ff, #5b9ef2);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 800;
-  box-shadow: 0 3px 8px rgba(91, 158, 242, 0.3);
 }
 
 .gap-bar {
