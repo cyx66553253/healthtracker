@@ -891,3 +891,72 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- meal category ---------- */
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-bottom: 16px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--field);
+}
+
+.segmented__option {
+  position: relative;
+  cursor: pointer;
+}
+
+.segmented__option span {
+  display: block;
+  padding: 9px 0;
+  border-radius: 12px;
+  color: var(--text-2);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.segmented__option input:checked + span {
+  background: #fff;
+  color: var(--accent);
+  box-shadow: 0 2px 8px rgba(255, 127, 142, 0.18);
+}
+
+.segmented__option input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.sheet__panel.is-loading .segmented {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.food-card__meal {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  vertical-align: 1px;
+}
+
+.food-card__meal--0 {
+  background: #fff1d6;
+  color: #d98a1c;
+}
+
+.food-card__meal--1 {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.food-card__meal--2 {
+  background: #efeafc;
+  color: #8a6fd1;
+}

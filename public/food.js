@@ -1,6 +1,7 @@
 // Food cards for a meal:
-//   1. "添加食物" → photo + optional note → /api/food estimate → the food name
-//      shows, then the food gets its own card under the button.
+//   1. "添加食物" → photo + meal category (早餐/午餐/其他, preset from the
+//      time, changeable) + optional note → /api/food estimate → the food
+//      name shows, then the food gets its own card under the button.
 //   2. Cards wait (and survive app reloads) until the meal is over.
 //   3. On each card, confirm the servings, then "记录" plays a loading +
 //      fly-out animation. Saving the record is not supported yet
@@ -20,6 +21,15 @@ const RESULT_PAUSE_MS = 1100; // how long the recognised food name shows before 
 const SHEET_ANIMATION_MS = 320;
 const FLY_OUT_MS = 650;
 const COLLAPSE_MS = 280;
+const MEALS = ['早餐', '午餐', '其他'];
+
+// Default meal category by local time: 6:00–10:59 早餐, 11:00–14:59 午餐, otherwise 其他.
+export function mealForTime(date = new Date()) {
+  const hour = date.getHours();
+  if (hour >= 6 && hour < 11) return '早餐';
+  if (hour >= 11 && hour < 15) return '午餐';
+  return '其他';
+}
 
 const $ = (id) => document.getElementById(id);
 const sheet = $('food-sheet');
@@ -32,6 +42,7 @@ const statusEl = $('food-status');
 const submitBtn = $('food-submit');
 const list = $('food-list');
 const countEl = $('food-count');
+const mealInputs = [...form.querySelectorAll('input[name="meal"]')];
 
 const state = {
   photo: null, // resized JPEG Blob for upload
@@ -101,6 +112,7 @@ function closeSheet() {
 function resetSheet() {
   releasePhoto();
   setBusy(false);
+  setMeal(mealForTime());
   noteInput.value = '';
   setStatus('', null);
   showResult('', null);
@@ -122,6 +134,15 @@ function setBusy(busy) {
   submitBtn.classList.toggle('is-loading', busy);
   submitBtn.disabled = busy || !state.photo;
   noteInput.disabled = busy;
+  mealInputs.forEach((input) => (input.disabled = busy));
+}
+
+function setMeal(meal) {
+  mealInputs.forEach((input) => (input.checked = input.value === meal));
+}
+
+function selectedMeal() {
+  return mealInputs.find((input) => input.checked)?.value ?? mealForTime();
 }
 
 function setStatus(message, kind) {
@@ -244,6 +265,7 @@ async function onSubmit(event) {
     const food = {
       id: newId(),
       foodType: data.foodType,
+      meal: selectedMeal(),
       kcalPerServing: data.kcalPerServing,
       servings: data.servings,
       note: data.note || '',
@@ -305,9 +327,11 @@ function createFoodCard(food, { animate = false } = {}) {
   const kcal = el('p', 'food-card__kcal');
   const kcalValue = el('strong');
   kcal.append(kcalValue, el('span', '', ' kcal'));
-  const meta = el(
-    'p',
-    'food-card__meta',
+  // cards saved before categories existed get one from the time they were added
+  const meal = MEALS.includes(food.meal) ? food.meal : mealForTime(new Date(food.createdAt));
+  const meta = el('p', 'food-card__meta');
+  meta.append(
+    el('span', `food-card__meal food-card__meal--${MEALS.indexOf(meal)}`, meal),
     `每份 ${trimNumber(food.kcalPerServing)} kcal · ${formatAdded(food.createdAt)}`,
   );
   body.append(name, kcal, meta);

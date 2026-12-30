@@ -117,6 +117,13 @@
         <label class="link-btn photo-actions__retake" for="food-camera">重拍</label>
       </div>
 
+      <span class="field-label" id="meal-label">类别</span>
+      <div class="segmented" role="radiogroup" aria-labelledby="meal-label">
+        <label class="segmented__option"><input class="visually-hidden" type="radio" name="meal" value="早餐" /><span>早餐</span></label>
+        <label class="segmented__option"><input class="visually-hidden" type="radio" name="meal" value="午餐" /><span>午餐</span></label>
+        <label class="segmented__option"><input class="visually-hidden" type="radio" name="meal" value="其他" /><span>其他</span></label>
+      </div>
+
       <label class="field-label" for="food-note">备注 <span class="field-optional">选填</span></label>
       <textarea id="food-note" class="field-text" rows="2" maxlength="200" placeholder="比如：两碗饭、只吃了一半"></textarea>
       <p class="field-hint sheet__hint">份数可以吃完后在食物卡上确认</p>
