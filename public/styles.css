@@ -1316,3 +1316,342 @@ body {
   font-weight: 600;
   color: var(--text-2);
 }
+
+/* ---------- "还能吃多少？" button (header) ---------- */
+
+.header {
+  position: relative;
+}
+
+.gap-btn {
+  position: absolute;
+  right: 2px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gap-btn__bubble {
+  position: relative;
+  padding: 6px 10px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(255, 127, 142, 0.18);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  transform: rotate(-4deg);
+  animation: gap-bubble-bob 2.6s ease-in-out infinite;
+}
+
+/* little tail pointing at the cat */
+.gap-btn__bubble::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  margin-top: -5px;
+  border: 5px solid transparent;
+  border-left-color: #fff;
+  border-right-width: 0;
+}
+
+.gap-btn__face {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-2), var(--accent));
+  box-shadow: 0 6px 16px rgba(255, 127, 142, 0.38), inset 0 -3px 0 rgba(0, 0, 0, 0.06);
+  transform: rotate(8deg);
+  animation: gap-wiggle 4s ease-in-out infinite;
+  transition: transform 0.15s ease;
+}
+
+.gap-btn__face svg {
+  width: 44px;
+  height: 44px;
+}
+
+.gap-btn:active .gap-btn__face {
+  transform: rotate(8deg) scale(0.9);
+  animation: none;
+}
+
+.hungry-cat__tongue {
+  transform-box: fill-box;
+  transform-origin: 20% 10%;
+  animation: gap-lick 4s ease-in-out infinite;
+}
+
+@keyframes gap-wiggle {
+  0%,
+  70%,
+  100% {
+    transform: rotate(8deg);
+  }
+  76% {
+    transform: rotate(-6deg) scale(1.06);
+  }
+  82% {
+    transform: rotate(12deg) scale(1.06);
+  }
+  88% {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes gap-lick {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  76%,
+  86% {
+    transform: translate(-1px, 1px) rotate(-18deg) scale(1.15);
+  }
+  81% {
+    transform: translate(1px, 0) rotate(10deg) scale(1.15);
+  }
+}
+
+@keyframes gap-bubble-bob {
+  50% {
+    transform: rotate(-4deg) translateY(-3px);
+  }
+}
+
+/* ---------- "还能吃多少？" sheet ---------- */
+
+.gap-art {
+  width: 170px;
+  margin: -4px auto 2px;
+}
+
+.gap-art svg {
+  display: block;
+  width: 100%;
+}
+
+/* the drawing lives in a <symbol>, so page CSS can't select inside it;
+   the --rice variable is inherited into it and hides the rice and steam */
+.gap-art.is-empty {
+  --rice: 0;
+}
+
+.cat-bowl__steam path {
+  opacity: 0;
+  animation: loader-steam 1.6s ease-out infinite;
+}
+
+.cat-bowl__steam path:nth-child(2) {
+  animation-delay: 0.5s;
+}
+
+.cat-bowl__steam path:nth-child(3) {
+  animation-delay: 1s;
+}
+
+.gap-art.is-thinking svg {
+  animation: gap-think 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes gap-think {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg) translateY(-2px);
+  }
+}
+
+.gap-loading {
+  margin: 6px 0 18px;
+  color: var(--text-2);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.gap-dots::after {
+  content: '';
+  animation: gap-dots 1.2s steps(4) infinite;
+}
+
+@keyframes gap-dots {
+  0% {
+    content: '';
+  }
+  25% {
+    content: '·';
+  }
+  50% {
+    content: '··';
+  }
+  75% {
+    content: '···';
+  }
+}
+
+.gap-result {
+  display: grid;
+  gap: 12px;
+}
+
+.gap-card {
+  padding: 14px 16px;
+  border-radius: 22px;
+  animation: card-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.gap-card--now {
+  background: linear-gradient(135deg, #fff1ec, #ffe6ea);
+}
+
+.gap-card--move {
+  background: linear-gradient(135deg, #eef6ff, #e3efff);
+  animation-delay: 0.12s;
+}
+
+.gap-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.gap-card__label {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-2);
+}
+
+.gap-card__value {
+  margin: 2px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.gap-card__value strong {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.gap-card__value span {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-2);
+}
+
+.gap-card--now .gap-card__value strong {
+  color: var(--accent);
+}
+
+.gap-card--move .gap-card__value strong {
+  color: #4a8de8;
+}
+
+.gap-card__hint {
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.gap-bowls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-height: 0;
+  margin-top: 6px;
+}
+
+.gap-bowl {
+  width: 24px;
+  height: 24px;
+  animation: gap-bowl-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.gap-bowl svg {
+  width: 100%;
+  height: 100%;
+  fill: var(--accent);
+}
+
+/* half a bowl: only the left half is drawn */
+.gap-bowl--half svg {
+  clip-path: inset(0 50% 0 0);
+}
+
+.gap-bowls__more {
+  font-weight: 800;
+  color: var(--accent);
+}
+
+@keyframes gap-bowl-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.gap-plus {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #8fc8ff, #5b9ef2);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 3px 8px rgba(91, 158, 242, 0.3);
+}
+
+.gap-bar {
+  display: flex;
+  height: 12px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.gap-bar__now,
+.gap-bar__extra {
+  width: 0;
+  transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.gap-bar__now {
+  background: linear-gradient(90deg, var(--accent-2), var(--accent));
+}
+
+.gap-bar__extra {
+  background: repeating-linear-gradient(-45deg, #5b9ef2 0 6px, #8fc8ff 6px 12px);
+  transition-delay: 0.25s;
+}
+
+.gap-error {
+  text-align: center;
+}
+
+.gap-error__text {
+  margin: 4px 0 0;
+  color: var(--danger);
+  font-size: 15px;
+  font-weight: 700;
+}

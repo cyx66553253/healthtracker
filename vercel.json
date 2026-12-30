@@ -13,6 +13,9 @@
     },
     "api/exercise.js": {
       "maxDuration": 30
+    },
+    "api/calorie-gap.js": {
+      "maxDuration": 30
     }
   },
   "headers": [

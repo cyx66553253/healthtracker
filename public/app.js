@@ -1,5 +1,6 @@
 import './food.js';
 import './exercise.js';
+import './gap.js';
 import { toast } from './toast.js';
 
 const MIN_KG = 20;

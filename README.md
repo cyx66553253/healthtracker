@@ -3,6 +3,7 @@
 一个装到 iPhone 主屏幕上使用的 PWA（主屏幕名称 **Health**，猫爪图标，可爱浅色风格），部署在 Vercel。
 
 - **体重**：输入体重（kg，最多两位小数；输入框灰字是上一次成功记录的值，−/+ 每次 0.05 kg），点"记录体重"通过 API 写入健康表格；成功时屏幕中间弹出黑色 toast，失败时在按钮下方显示原因。
+- **还能吃多少？**：标题右边的馋猫按钮（以家里那只奶油色长毛猫为原型），点开弹窗看今天的热量缺口和"运动一下"后的缺口；数字滚动出现、折算成几碗米饭、用对比条显示锻炼多出的 250 kcal。只读，不写表格。
 - **添加运动**：和"添加食物"并排的蓝色按钮。选跑步机（爬坡跑）或哑铃弯举（两种都有预制插画），先建运动卡，练完在卡上确认时长 / 组数，再逐张点"记录"。
 - **添加食物**：每顿饭先拍照建卡（选类别：早餐 / 午餐 / 其他，按时间自动选好、可手动改；可填备注），估算热量后每样食物生成一张食物卡，排在"添加食物"按钮下面等待；吃完后在每张卡上确认份数，再逐张点"记录"。待记录的卡片保存在手机本地（localStorage），关掉 App 也不会丢。点"记录"会把这张卡的热量加到表格里今天对应类别的格子上，确认写入后卡片飞走。
 
@@ -14,6 +15,7 @@ public/            静态前端（直接由 Vercel 托管）
   app.js           体重：输入校验、调用 /api/weight、显示结果
   food.js          添加食物：拍照/压缩、调用 /api/food、食物卡（份数、本地保存）和记录动画
   toast.js/.css    公共组件：屏幕中间的黑色 toast（success / error / info）
+  gap.js           还能吃多少：调用 /api/calorie-gap、数字滚动、米饭碗数和对比条
   exercise.js      添加运动：选类型、运动卡（时长 / 组数、今天累计）和记录
   cards.js         食物卡和运动卡共用：排序、收起动画、写入队列
   loaders.js       "记录"按钮的加载动画（米饭冒热气 / 爬坡跑步 / 弯举练二头肌）
@@ -25,6 +27,7 @@ api/
   weight.js        Vercel Function：POST /api/weight，转发到体重写入工作流
   food.js          Vercel Function：POST /api/food，转发到食物热量估算工作流
   food-record.js   Vercel Function：POST /api/food-record，把一张食物卡的热量累加到表格
+  calorie-gap.js   Vercel Function：GET /api/calorie-gap，读取今天的热量缺口
   exercise.js      Vercel Function：POST /api/exercise，写入今天某项运动的总量
 scripts/
   dev.mjs          本地开发服务器（模拟 Vercel：静态文件 + /api 路由）
@@ -141,6 +144,17 @@ Content-Type: application/json
 
 所有写表格的请求（食物记录、运动记录）都排队一个一个发，避免同时累加时丢数据，也保证运动总量在上一笔写完后再计算。
 
+### 还能吃多少
+
+前端 → `GET /api/calorie-gap` → 真实 API：Alpha Intelligence 上的 "Health - Check Calorie Deficit" 工作流（无输入、只读）。
+
+```http
+POST https://ai.insea.io/api/workflows/31980/run
+Authorization: Bearer <CALORIE_GAP_API_TOKEN>
+```
+
+工作流读取今天那一行的 C 列（卡路里变化）：负数取绝对值作为缺口，正数或 0 返回 0；"正常锻炼"再加 250。返回 `calorie_deficit`、`calorie_deficit_with_regular_exercise`。弹窗里"约等于几碗米饭"按一碗米饭约 230 kcal 折算。
+
 ## 环境变量
 
 | 变量 | 说明 |
@@ -153,6 +167,8 @@ Content-Type: application/json
 | `FOOD_RECORD_API_URL` | 可选，覆盖默认的记录工作流地址。 |
 | `EXERCISE_API_TOKEN` | 运动工作流的 API key。不设置时 `/api/exercise` 进入模拟模式，不写入。 |
 | `EXERCISE_API_URL` | 可选，覆盖默认的运动工作流地址。 |
+| `CALORIE_GAP_API_TOKEN` | 热量缺口工作流的 API key。不设置时 `/api/calorie-gap` 返回模拟数字。 |
+| `CALORIE_GAP_API_URL` | 可选，覆盖默认的热量缺口工作流地址。 |
 
 本地开发：复制 `.env.example` 为 `.env.local` 并填写。线上：Vercel → Project → Settings → Environment Variables。
 
