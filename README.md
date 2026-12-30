@@ -35,19 +35,29 @@ Content-Type: application/json
 返回：
 
 ```json
-{ "ok": true, "weightKg": 70.5, "recordedAt": "...", "upstream": { } }
-{ "ok": true, "mock": true, ... }          // 未配置 WEIGHT_API_URL 时
-{ "ok": false, "error": "数据接口返回 500" }  // 失败
+{ "ok": true, "weightKg": 70.5, "recordedAt": "...", "requestId": "..." }
+{ "ok": true, "mock": true, ... }          // 未配置 WEIGHT_API_TOKEN 时
+{ "ok": false, "error": "表格没有确认写入（今天的日期行可能不存在）" }  // 失败
 ```
 
-`/api/weight` → 真实 API 的请求格式在 `api/weight.js` 的 `buildUpstreamRequest()` 里，拿到真实 API 文档后只需改这一个函数。
+`/api/weight` → 真实 API：Alpha Intelligence 上的 "Health - Write Weight" 工作流。
+
+```http
+POST https://ai.insea.io/api/workflows/31965/run
+Authorization: Bearer <WEIGHT_API_TOKEN>
+Content-Type: application/json
+
+{ "weight_kg": 70.5 }
+```
+
+工作流按新加坡日期找到健康 Google 表格第一个标签页 A 列的今天，把体重写进同一行的 B 列，回读核对后返回 `data.outputs.result`。只有 `data.status === "succeeded"` 且 `result === true` 才算写入成功。
 
 ## 环境变量
 
 | 变量 | 说明 |
 | --- | --- |
-| `WEIGHT_API_URL` | 真实写入接口地址。不设置时 `/api/weight` 进入模拟模式，只返回成功、不写入。 |
-| `WEIGHT_API_TOKEN` | 可选，作为 `Authorization: Bearer <token>` 发送。 |
+| `WEIGHT_API_TOKEN` | 工作流的 API key，作为 `Authorization: Bearer <token>` 发送。不设置时 `/api/weight` 进入模拟模式，只返回成功、不写入。 |
+| `WEIGHT_API_URL` | 可选，覆盖默认的工作流地址。 |
 
 本地开发：复制 `.env.example` 为 `.env.local` 并填写。线上：Vercel → Project → Settings → Environment Variables。
 
