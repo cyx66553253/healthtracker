@@ -1,13 +1,19 @@
-// Add Food: photo + note + servings → /api/food estimate → a food card of its
-// own → "记录" plays a loading + fly-out animation.
-// Saving the record is not supported yet (see recordFood below).
+// Food cards for a meal:
+//   1. "添加食物" → photo + optional note → /api/food estimate → the food name
+//      shows, then the food gets its own card under the button.
+//   2. Cards wait (and survive app reloads) until the meal is over.
+//   3. On each card, confirm the servings, then "记录" plays a loading +
+//      fly-out animation. Saving the record is not supported yet
+//      (see recordFood below).
 
-const MAX_SIDE = 1280; // resize photos so uploads stay small (~200–400 KB)
+const MAX_SIDE = 1280; // uploaded photo, ~200–400 KB
+const THUMB_SIDE = 240; // card thumbnail kept in localStorage, ~15–25 KB
 const JPEG_QUALITY = 0.82;
 const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 const SERVINGS_STEP = 0.5;
 const SERVINGS_MIN = 0.5;
-const SERVINGS_MAX = 10;
+const SERVINGS_MAX = 20;
+const STORE_KEY = 'ht:pendingFoods';
 const RESULT_PAUSE_MS = 1100; // how long the recognised food name shows before the card appears
 const SHEET_ANIMATION_MS = 320;
 const FLY_OUT_MS = 650;
@@ -20,24 +26,58 @@ const pick = $('photo-pick');
 const preview = $('photo-preview');
 const resultEl = $('food-result');
 const noteInput = $('food-note');
-const servingsOut = $('food-servings');
 const statusEl = $('food-status');
 const submitBtn = $('food-submit');
 const list = $('food-list');
-const emptyBtn = $('food-empty');
+const countEl = $('food-count');
 const toastEl = $('toast');
-const servingButtons = form.querySelectorAll('[data-servings]');
 
 const state = {
-  photo: null, // resized JPEG Blob
-  photoUrl: null, // object URL of state.photo, handed over to the card on success
-  servings: 1,
+  photo: null, // resized JPEG Blob for upload
+  photoUrl: null, // object URL for the sheet preview
+  thumb: null, // small JPEG data URL for the card
   busy: false,
   controller: null,
 };
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const trimNumber = (n) => String(Number(n.toFixed(2)));
+const newId = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+// ---------- pending food cards (persisted) ----------
+
+let foods = loadFoods(); // newest first
+
+function loadFoods() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+    return Array.isArray(saved)
+      ? saved.filter((f) => f && f.id && f.foodType && Number.isFinite(f.kcalPerServing))
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveFoods() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(foods));
+  } catch (err) {
+    console.warn('could not save food cards', err);
+    showToast('手机存储空间不足，这张卡片关掉 App 后可能会丢失');
+  }
+}
+
+function forgetFood(id) {
+  foods = foods.filter((f) => f.id !== id);
+  saveFoods();
+  updateCount();
+}
+
+function updateCount() {
+  countEl.hidden = foods.length === 0;
+  countEl.textContent = `${foods.length} 张待记录`;
+}
 
 // ---------- sheet ----------
 
@@ -60,7 +100,6 @@ function closeSheet() {
 function resetSheet() {
   releasePhoto();
   setBusy(false);
-  setServings(1);
   noteInput.value = '';
   setStatus('', null);
   showResult('', null);
@@ -73,6 +112,7 @@ function releasePhoto() {
   if (state.photoUrl) URL.revokeObjectURL(state.photoUrl);
   state.photo = null;
   state.photoUrl = null;
+  state.thumb = null;
 }
 
 function setBusy(busy) {
@@ -81,7 +121,6 @@ function setBusy(busy) {
   submitBtn.classList.toggle('is-loading', busy);
   submitBtn.disabled = busy || !state.photo;
   noteInput.disabled = busy;
-  updateServingButtons();
 }
 
 function setStatus(message, kind) {
@@ -103,69 +142,64 @@ async function onPhotoChosen(event) {
   if (!file || state.busy) return;
 
   setStatus('', null);
-  let blob;
+  let photo;
+  let thumb = null;
   try {
-    blob = await shrinkImage(file);
+    const img = await loadImage(file);
+    photo = await toJpegBlob(drawScaled(img, MAX_SIDE));
+    thumb = drawScaled(img, THUMB_SIDE).toDataURL('image/jpeg', 0.8);
   } catch (err) {
     console.warn('could not resize photo, sending original', err);
-    blob = file.size <= MAX_UPLOAD_BYTES ? file : null;
+    photo = file.size <= MAX_UPLOAD_BYTES ? file : null;
   }
-  if (!blob) {
+  if (!photo) {
     setStatus('这张照片打不开，换一张试试', 'error');
     return;
   }
 
   releasePhoto();
-  state.photo = blob;
-  state.photoUrl = URL.createObjectURL(blob);
+  state.photo = photo;
+  state.photoUrl = URL.createObjectURL(photo);
+  state.thumb = thumb;
   preview.src = state.photoUrl;
   pick.classList.add('has-photo');
   showResult('', null);
   submitBtn.disabled = false;
 }
 
-async function shrinkImage(file) {
+async function loadImage(file) {
   const url = URL.createObjectURL(file);
   try {
-    const img = await new Promise((resolve, reject) => {
+    return await new Promise((resolve, reject) => {
       const image = new Image();
       image.onload = () => resolve(image);
       image.onerror = () => reject(new Error('image decode failed'));
       image.src = url;
     });
-    const scale = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
-    const width = Math.max(1, Math.round(img.naturalWidth * scale));
-    const height = Math.max(1, Math.round(img.naturalHeight * scale));
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, width, height);
-    ctx.drawImage(img, 0, 0, width, height);
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY));
-    if (!blob) throw new Error('image encode failed');
-    return blob;
   } finally {
-    URL.revokeObjectURL(url);
+    // the decoded image stays usable for drawing after the URL is revoked
+    setTimeout(() => URL.revokeObjectURL(url), 0);
   }
 }
 
-// ---------- servings ----------
-
-function setServings(value) {
-  const rounded = Math.round(value / SERVINGS_STEP) * SERVINGS_STEP;
-  state.servings = Math.min(SERVINGS_MAX, Math.max(SERVINGS_MIN, rounded));
-  servingsOut.textContent = trimNumber(state.servings);
-  updateServingButtons();
+function drawScaled(img, maxSide) {
+  const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+  const width = Math.max(1, Math.round(img.naturalWidth * scale));
+  const height = Math.max(1, Math.round(img.naturalHeight * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, width, height);
+  ctx.drawImage(img, 0, 0, width, height);
+  return canvas;
 }
 
-function updateServingButtons() {
-  servingButtons.forEach((btn) => {
-    const step = Number(btn.dataset.servings);
-    const atLimit = step < 0 ? state.servings <= SERVINGS_MIN : state.servings >= SERVINGS_MAX;
-    btn.disabled = state.busy || atLimit;
-  });
+async function toJpegBlob(canvas) {
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY));
+  if (!blob) throw new Error('image encode failed');
+  return blob;
 }
 
 // ---------- estimate ----------
@@ -201,16 +235,26 @@ async function onSubmit(event) {
       return;
     }
 
-    // Show the recognised food name for a moment, then turn it into its own card.
+    // Show the recognised food name for a moment, then give it its own card.
     showResult(data.foodType, 'done');
     await sleep(RESULT_PAUSE_MS);
     if (controller.signal.aborted) return;
 
-    const card = createFoodCard({ ...data, multiplier: state.servings, photoUrl: state.photoUrl });
-    state.photo = null;
-    state.photoUrl = null; // the card owns the photo URL now
+    const food = {
+      id: newId(),
+      foodType: data.foodType,
+      kcalPerServing: data.kcalPerServing,
+      servings: data.servings,
+      note: data.note || '',
+      thumb: state.thumb || '',
+      createdAt: new Date().toISOString(),
+      mock: Boolean(data.mock),
+    };
+    foods.unshift(food);
+    saveFoods();
+    updateCount();
+    const card = createFoodCard(food, { animate: true });
     list.prepend(card);
-    updateEmpty();
     closeSheet();
     card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } catch (err) {
@@ -233,61 +277,96 @@ function el(tag, className, text) {
   return node;
 }
 
-function createFoodCard({ foodType, kcalPerServing, servings, note, multiplier, photoUrl, mock }) {
-  const totalServings = servings * multiplier;
-  const entry = {
-    foodType,
-    kcalPerServing,
-    servings: totalServings,
-    kcal: Math.round(kcalPerServing * totalServings),
-    note,
-    photoUrl,
-  };
+function formatAdded(iso) {
+  const date = new Date(iso);
+  const time = date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+  const sameDay = date.toDateString() === new Date().toDateString();
+  return sameDay ? `${time} 添加` : `${date.getMonth() + 1}/${date.getDate()} ${time} 添加`;
+}
 
-  const card = el('article', 'food-card is-new');
+function nextServings(current, direction) {
+  const steps = current / SERVINGS_STEP;
+  const snapped = direction > 0 ? Math.floor(steps + 1e-9) + 1 : Math.ceil(steps - 1e-9) - 1;
+  return Math.min(SERVINGS_MAX, Math.max(SERVINGS_MIN, snapped * SERVINGS_STEP));
+}
+
+function createFoodCard(food, { animate = false } = {}) {
+  const card = el('article', animate ? 'food-card is-new' : 'food-card');
   card.addEventListener('animationend', (e) => e.target === card && card.classList.remove('is-new'));
 
   const photo = el('img', 'food-card__photo');
-  photo.src = photoUrl;
-  photo.alt = foodType;
+  if (food.thumb) photo.src = food.thumb;
+  photo.alt = food.foodType;
 
   const body = el('div', 'food-card__body');
-  const name = el('h3', 'food-card__name', foodType);
-  if (mock) name.append(el('span', 'food-card__tag', '模拟'));
+  const name = el('h3', 'food-card__name', food.foodType);
+  if (food.mock) name.append(el('span', 'food-card__tag', '模拟'));
   const kcal = el('p', 'food-card__kcal');
-  kcal.append(el('strong', '', String(entry.kcal)), el('span', '', ' kcal'));
-  const detail = el(
+  const kcalValue = el('strong');
+  kcal.append(kcalValue, el('span', '', ' kcal'));
+  const meta = el(
     'p',
-    'food-card__detail',
-    `单份 ${trimNumber(kcalPerServing)} kcal × ${trimNumber(totalServings)} 份`,
+    'food-card__meta',
+    `每份 ${trimNumber(food.kcalPerServing)} kcal · ${formatAdded(food.createdAt)}`,
   );
-  body.append(name, kcal, detail);
-  if (note) body.append(el('p', 'food-card__note', note));
+  body.append(name, kcal, meta);
+  if (food.note) body.append(el('p', 'food-card__note', food.note));
+
+  const servingsRow = el('div', 'food-card__servings');
+  const servingsLabel = el('span', 'food-card__servings-label', '份数');
+  const stepper = el('div', 'mini-stepper');
+  const minus = el('button', '', '−');
+  const plus = el('button', '', '+');
+  const servingsValue = el('output');
+  minus.type = 'button';
+  plus.type = 'button';
+  minus.setAttribute('aria-label', '减少份数');
+  plus.setAttribute('aria-label', '增加份数');
+  stepper.append(minus, servingsValue, plus);
+  servingsRow.append(servingsLabel, stepper);
+
+  const render = () => {
+    kcalValue.textContent = String(Math.round(food.kcalPerServing * food.servings));
+    servingsValue.textContent = trimNumber(food.servings);
+    minus.disabled = food.servings <= SERVINGS_MIN;
+    plus.disabled = food.servings >= SERVINGS_MAX;
+  };
+  const step = (direction) => {
+    food.servings = nextServings(food.servings, direction);
+    render();
+    saveFoods();
+  };
+  minus.addEventListener('click', () => step(-1));
+  plus.addEventListener('click', () => step(1));
+  render();
 
   const close = el('button', 'food-card__close', '×');
   close.type = 'button';
-  close.setAttribute('aria-label', `移除 ${foodType}`);
-  close.addEventListener('click', () => removeCard(card, entry));
+  close.setAttribute('aria-label', `删除 ${food.foodType}`);
+  close.addEventListener('click', async () => {
+    await collapseCard(card);
+    forgetFood(food.id);
+  });
 
   const record = el('button', 'food-card__record');
   record.type = 'button';
   record.append(el('span', 'submit__text', '记录'), el('span', 'spinner'));
-  record.addEventListener('click', () => onRecord(card, entry, record, close));
+  record.addEventListener('click', () => onRecord(card, food, [record, close, minus, plus]));
 
-  card.append(close, photo, body, record);
+  card.append(close, photo, body, servingsRow, record);
   return card;
 }
 
-async function onRecord(card, entry, recordBtn, closeBtn) {
+async function onRecord(card, food, controls) {
   if (card.classList.contains('is-recording')) return;
+  const [recordBtn] = controls;
   card.classList.add('is-recording');
-  recordBtn.disabled = true;
-  closeBtn.disabled = true;
+  controls.forEach((c) => (c.disabled = true));
   recordBtn.classList.add('is-loading');
 
   let result;
   try {
-    result = await recordFood(entry);
+    result = await recordFood(food);
   } catch (err) {
     console.error(err);
     result = { ok: false };
@@ -295,9 +374,8 @@ async function onRecord(card, entry, recordBtn, closeBtn) {
 
   if (!result.ok) {
     card.classList.remove('is-recording');
-    recordBtn.disabled = false;
-    closeBtn.disabled = false;
     recordBtn.classList.remove('is-loading');
+    controls.forEach((c) => (c.disabled = false));
     showToast('记录失败，请再试一次');
     return;
   }
@@ -305,32 +383,28 @@ async function onRecord(card, entry, recordBtn, closeBtn) {
   card.classList.remove('is-recording');
   card.classList.add('is-flying');
   await sleep(FLY_OUT_MS);
-  await removeCard(card, entry);
-  showToast(result.saved ? `已记录 ${entry.kcal} kcal` : '记录功能还没接入，这次没有保存');
+  await collapseCard(card);
+  forgetFood(food.id);
+  const kcal = Math.round(food.kcalPerServing * food.servings);
+  showToast(result.saved ? `已记录 ${kcal} kcal` : '记录功能还没接入，这次没有保存');
 }
 
 // Saving a food record is not supported yet: there is no record API.
 // For now this only waits so the loading animation can play, and reports
 // saved: false. Replace it with a real API call later.
-async function recordFood(entry) {
-  void entry;
+async function recordFood(food) {
+  void food;
   await sleep(900);
   return { ok: true, saved: false };
 }
 
-async function removeCard(card, entry) {
+async function collapseCard(card) {
   card.style.height = `${card.offsetHeight}px`;
   void card.offsetHeight; // commit the fixed height before animating to 0
   card.classList.add('is-collapsing');
   card.style.height = '0px';
   await sleep(COLLAPSE_MS);
   card.remove();
-  URL.revokeObjectURL(entry.photoUrl);
-  updateEmpty();
-}
-
-function updateEmpty() {
-  emptyBtn.hidden = list.children.length > 0;
 }
 
 // ---------- toast ----------
@@ -346,15 +420,13 @@ function showToast(message) {
 // ---------- wiring ----------
 
 $('add-food').addEventListener('click', openSheet);
-emptyBtn.addEventListener('click', openSheet);
 sheet.querySelectorAll('[data-close]').forEach((node) => node.addEventListener('click', closeSheet));
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !sheet.hidden) closeSheet();
 });
 $('food-camera').addEventListener('change', onPhotoChosen);
 $('food-library').addEventListener('change', onPhotoChosen);
-servingButtons.forEach((btn) =>
-  btn.addEventListener('click', () => setServings(state.servings + Number(btn.dataset.servings))),
-);
 form.addEventListener('submit', onSubmit);
-updateEmpty();
+
+list.append(...foods.map((food) => createFoodCard(food)));
+updateCount();

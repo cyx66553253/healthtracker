@@ -3,7 +3,7 @@
 一个装到 iPhone 主屏幕上使用的 PWA（主屏幕名称 **Health**，猫爪图标，可爱浅色风格），部署在 Vercel。
 
 - **体重**：输入体重（kg），通过 API 写入健康表格，并根据 API 返回显示是否成功。
-- **Add Food**：拍一张食物照片（可填备注和份数），估算热量后生成一张食物卡；点"记录"播放记录动画。保存记录的接口还没有，目前不会真正保存。
+- **添加食物**：每顿饭先拍照建卡（可填备注），估算热量后每样食物生成一张食物卡，排在"添加食物"按钮下面等待；吃完后在每张卡上确认份数，再逐张点"记录"。待记录的卡片保存在手机本地（localStorage），关掉 App 也不会丢。保存记录的接口还没有，"记录"目前只播放动画、不会真正保存。
 
 ## 结构
 
@@ -11,7 +11,7 @@
 public/            静态前端（直接由 Vercel 托管）
   index.html       页面 + iOS PWA meta
   app.js           体重：输入校验、调用 /api/weight、显示结果
-  food.js          Add Food：拍照/压缩、调用 /api/food、食物卡和记录动画
+  food.js          添加食物：拍照/压缩、调用 /api/food、食物卡（份数、本地保存）和记录动画
   styles.css       可爱浅色风格样式（始终浅色）
   sw.js            Service Worker（网络优先，离线时回退缓存；/api 不缓存）
   manifest.webmanifest
@@ -79,7 +79,7 @@ food_photo=<图片文件>, note=<备注>
 
 工作流返回 `food_type`、`kcal_per_serving`（完整一份的热量）、`servings`（按照片和备注估算实际吃了几份，例如"吃了一半"为 0.5）。认不出食物时返回 `food_type: "无法识别"`、热量 0。
 
-食物卡上的热量 = `kcal_per_serving × servings × 份数`，其中"份数"是弹窗里用户填的倍数（照片里的量吃了几份，默认 1）。
+食物卡上的份数初始为工作流估算的 `servings`，吃完后可在卡片上按 0.5 调整；热量 = `kcal_per_serving × 份数`，随份数实时更新。待记录的卡片（含 240px 缩略图）存在 `localStorage` 的 `ht:pendingFoods`，记录或删除后移除。
 
 "记录"按钮目前调用 `public/food.js` 里的 `recordFood()`，它只等待动画播放、返回 `saved: false`；有了记录接口后替换这个函数即可。
 

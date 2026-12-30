@@ -79,19 +79,17 @@
 
     <p class="last" id="last"></p>
 
-    <section class="food" aria-labelledby="food-title">
-      <div class="food__head">
-        <h2 class="food__title" id="food-title">今天吃了什么</h2>
-        <button type="button" class="add-food" id="add-food">
-          <span aria-hidden="true">＋</span> Add Food
-        </button>
+    <section class="card food-panel" aria-labelledby="food-title">
+      <div class="card__head">
+        <span class="card__icon" aria-hidden="true"><svg><use href="#camera" /></svg></span>
+        <h2 class="card__label" id="food-title">今天吃了什么</h2>
+        <span class="food-panel__count" id="food-count" hidden></span>
       </div>
-      <div class="food__list" id="food-list"></div>
-      <button type="button" class="food__empty" id="food-empty">
-        <svg aria-hidden="true"><use href="#camera" /></svg>
-        拍张照片，帮你估算热量
-      </button>
+      <p class="food-panel__hint">每顿饭先拍照建卡，吃完再确认份数、逐张记录</p>
+      <button type="button" class="submit" id="add-food">＋ 添加食物</button>
     </section>
+
+    <div class="food-list" id="food-list" aria-live="polite"></div>
   </main>
 
   <!-- Add Food sheet -->
@@ -100,7 +98,7 @@
     <form class="sheet__panel" id="food-form" novalidate role="dialog" aria-modal="true" aria-labelledby="food-sheet-title">
       <div class="sheet__grabber" aria-hidden="true"></div>
       <header class="sheet__head">
-        <h2 class="sheet__title" id="food-sheet-title">Add Food</h2>
+        <h2 class="sheet__title" id="food-sheet-title">添加食物</h2>
         <button type="button" class="sheet__close" data-close aria-label="关闭">×</button>
       </header>
 
@@ -121,19 +119,8 @@
       </div>
 
       <label class="field-label" for="food-note">备注 <span class="field-optional">选填</span></label>
-      <textarea id="food-note" class="field-text" rows="2" maxlength="200" placeholder="比如：吃了一半、剩了 20%"></textarea>
-
-      <div class="servings-row">
-        <div>
-          <span class="field-label">份数</span>
-          <span class="field-hint">照片里的量吃了几份</span>
-        </div>
-        <div class="mini-stepper">
-          <button type="button" data-servings="-0.5" aria-label="减少 0.5 份">−</button>
-          <output id="food-servings" aria-live="polite">1</output>
-          <button type="button" data-servings="0.5" aria-label="增加 0.5 份">+</button>
-        </div>
-      </div>
+      <textarea id="food-note" class="field-text" rows="2" maxlength="200" placeholder="比如：两碗饭、只吃了一半"></textarea>
+      <p class="field-hint sheet__hint">份数可以吃完后在食物卡上确认</p>
 
       <p class="status" id="food-status" role="status" aria-live="polite"></p>
 
