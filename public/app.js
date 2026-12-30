@@ -1,4 +1,5 @@
 import './food.js';
+import './exercise.js';
 import { toast } from './toast.js';
 
 const MIN_KG = 20;
@@ -99,6 +100,9 @@ input.addEventListener('input', () => setStatus('', null));
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (submitBtn.disabled) return;
+
+  // an empty field means nothing to save yet: no error message
+  if (input.value.trim() === '') return;
 
   const weightKg = parseWeight(input.value);
   if (weightKg === null) {

@@ -1,0 +1,261 @@
+// Exercise cards, like food cards:
+//   1. "添加运动" → pick 跑步机 (incline run) or 哑铃弯举 → the exercise gets
+//      its own card under the buttons, shown with its illustration.
+//   2. After the workout, confirm the minutes / sets on the card, then "记录".
+//
+// The sheet keeps ONE value per exercise per day and /api/exercise overwrites
+// it, so cards add up on this phone: the app sends today's running total
+// (what this phone already recorded today + this card). Writes are queued, so
+// the total is always computed after the previous write has landed, and
+// resending the same total after an unknown result is harmless.
+
+import { toast } from './toast.js';
+import { FLY_OUT_MS, sleep, newId, el, insertCard, collapseCard, enqueueWrite } from './cards.js';
+import { createLoader } from './loaders.js';
+
+const STORE_KEY = 'ht:pendingExercises';
+const TOTALS_KEY = 'ht:exerciseTotals';
+const SHEET_ANIMATION_MS = 320;
+
+const TYPES = {
+  跑步机: { art: 'art-treadmill', loader: 'treadmill', unit: '分钟', label: '时长', min: 30, step: 5, max: 600, initial: 30 },
+  哑铃弯举: { art: 'art-curl', loader: 'curl', unit: '组', label: '组数', min: 1, step: 1, max: 100, initial: 3 },
+};
+
+const $ = (id) => document.getElementById(id);
+const sheet = $('exercise-sheet');
+const form = $('exercise-form');
+const list = $('food-list');
+const renderers = new Set(); // cards' "today" lines, refreshed when totals change
+
+// ---------- pending exercise cards (persisted) ----------
+
+let exercises = loadExercises(); // newest first
+
+function loadExercises() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+    return Array.isArray(saved)
+      ? saved.filter((x) => x && x.id && TYPES[x.exercise] && Number.isFinite(x.amount))
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveExercises() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(exercises));
+  } catch (err) {
+    console.warn('could not save exercise cards', err);
+  }
+}
+
+function forgetExercise(id) {
+  exercises = exercises.filter((x) => x.id !== id);
+  saveExercises();
+}
+
+// ---------- today's totals recorded from this phone ----------
+
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function loadTotals() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(TOTALS_KEY));
+    return saved && saved.date === todayKey() && saved.totals ? saved.totals : {};
+  } catch {
+    return {};
+  }
+}
+
+function recordedToday(exercise) {
+  return Number(loadTotals()[exercise]) || 0;
+}
+
+function setRecordedToday(exercise, total) {
+  const totals = loadTotals();
+  totals[exercise] = total;
+  localStorage.setItem(TOTALS_KEY, JSON.stringify({ date: todayKey(), totals }));
+}
+
+// ---------- sheet ----------
+
+function openSheet() {
+  sheet.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.add('is-open')));
+}
+
+function closeSheet() {
+  if (sheet.hidden) return;
+  sheet.classList.remove('is-open');
+  setTimeout(() => {
+    sheet.hidden = true;
+  }, SHEET_ANIMATION_MS);
+}
+
+function onCreate(event) {
+  event.preventDefault();
+  const exercise = form.elements.exercise.value;
+  const type = TYPES[exercise];
+  if (!type) return;
+
+  const item = { id: newId(), exercise, amount: type.initial, createdAt: new Date().toISOString() };
+  exercises.unshift(item);
+  saveExercises();
+  const card = createExerciseCard(item, { animate: true });
+  insertCard(list, card);
+  closeSheet();
+  card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ---------- exercise card ----------
+
+function createExerciseCard(item, { animate = false } = {}) {
+  const type = TYPES[item.exercise];
+  const card = el('article', `food-card food-card--exercise${animate ? ' is-new' : ''}`);
+  card.dataset.created = item.createdAt;
+  card.addEventListener('animationend', (e) => e.target === card && card.classList.remove('is-new'));
+
+  const art = el('div', 'food-card__photo food-card__photo--art');
+  art.innerHTML = `<svg viewBox="0 0 120 96" aria-hidden="true"><use href="#${type.art}" /></svg>`;
+
+  const body = el('div', 'food-card__body');
+  const name = el('h3', 'food-card__name', item.exercise);
+  const value = el('p', 'food-card__kcal');
+  const valueNum = el('strong');
+  value.append(valueNum, el('span', '', ` ${type.unit}`));
+  const meta = el('p', 'food-card__meta');
+  const metaText = el('span');
+  meta.append(el('span', 'food-card__meal food-card__meal--exercise', '运动'), metaText);
+  body.append(name, value, meta);
+
+  const row = el('div', 'food-card__servings');
+  const stepper = el('div', 'mini-stepper');
+  const minus = el('button', '', '−');
+  const plus = el('button', '', '+');
+  const out = el('output');
+  minus.type = 'button';
+  plus.type = 'button';
+  minus.setAttribute('aria-label', `减少 ${type.step} ${type.unit}`);
+  plus.setAttribute('aria-label', `增加 ${type.step} ${type.unit}`);
+  stepper.append(minus, out, plus);
+  row.append(el('span', 'food-card__servings-label', type.label), stepper);
+
+  const render = () => {
+    valueNum.textContent = String(item.amount);
+    out.textContent = String(item.amount);
+    minus.disabled = item.amount <= type.min;
+    plus.disabled = item.amount >= type.max;
+    const recorded = recordedToday(item.exercise);
+    // today's total from this phone → the total after recording this card
+    metaText.textContent = recorded
+      ? `今天 ${recorded} → ${recorded + item.amount} ${type.unit}`
+      : '今天还没记录';
+  };
+  const step = (direction) => {
+    item.amount = Math.min(type.max, Math.max(type.min, item.amount + direction * type.step));
+    render();
+    saveExercises();
+  };
+  minus.addEventListener('click', () => step(-1));
+  plus.addEventListener('click', () => step(1));
+  render();
+  renderers.add(render);
+
+  const close = el('button', 'food-card__close', '×');
+  close.type = 'button';
+  close.setAttribute('aria-label', `删除 ${item.exercise}`);
+  close.addEventListener('click', async () => {
+    renderers.delete(render);
+    await collapseCard(card);
+    forgetExercise(item.id);
+  });
+
+  const record = el('button', 'food-card__record');
+  record.type = 'button';
+  record.append(el('span', 'submit__text', '记录'), createLoader(type.loader));
+  record.addEventListener('click', () => onRecord(card, item, render, [record, close, minus, plus]));
+
+  card.append(close, art, body, row, record);
+  return card;
+}
+
+async function onRecord(card, item, render, controls) {
+  if (card.classList.contains('is-recording')) return;
+  if (!navigator.onLine) {
+    toast.error('没有网络', '联网后再记录');
+    return;
+  }
+
+  const [recordBtn] = controls;
+  const type = TYPES[item.exercise];
+  card.classList.add('is-recording');
+  controls.forEach((c) => (c.disabled = true));
+  recordBtn.classList.add('is-loading');
+
+  let result;
+  try {
+    result = await enqueueWrite(async () => {
+      // computed inside the queue, after any earlier exercise write has landed
+      const total = recordedToday(item.exercise) + item.amount;
+      const res = await sendExercise(item.exercise, total);
+      if (res.ok) setRecordedToday(item.exercise, total);
+      return { ...res, total };
+    });
+  } catch (err) {
+    console.error(err);
+    result = { ok: false, unknown: true, error: '网络中断了，可以直接再点一次（会写成同样的总量，不会重复）' };
+  }
+
+  if (!result.ok) {
+    card.classList.remove('is-recording');
+    recordBtn.classList.remove('is-loading');
+    controls.forEach((c) => (c.disabled = false));
+    render();
+    if (result.unknown) toast.error('没有收到确认', result.error, { duration: 4500 });
+    else toast.error('记录失败', result.error || '请稍后再试', { duration: 3500 });
+    return;
+  }
+
+  renderers.delete(render);
+  card.classList.remove('is-recording');
+  card.classList.add('is-flying');
+  await sleep(FLY_OUT_MS);
+  await collapseCard(card);
+  forgetExercise(item.id);
+  renderers.forEach((r) => r()); // other cards of the same exercise show the new total
+
+  const detail = `${item.exercise} +${item.amount} ${type.unit} · 今天共 ${result.total} ${type.unit}`;
+  if (result.mock) toast.info('模拟记录', `${detail}，未真正写入`);
+  else toast.success('记录成功', detail);
+}
+
+async function sendExercise(exercise, amount) {
+  const res = await fetch('/api/exercise', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ exercise, amount }),
+  });
+  const data = await res.json().catch(() => null);
+  if (!data) return { ok: false, unknown: res.status >= 500, error: `记录失败（${res.status}）` };
+  return data;
+}
+
+// ---------- wiring ----------
+
+$('add-exercise').addEventListener('click', openSheet);
+sheet.querySelectorAll('[data-close]').forEach((node) => node.addEventListener('click', closeSheet));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !sheet.hidden) closeSheet();
+});
+// "today" resets at midnight: refresh the cards when the app comes back
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') renderers.forEach((r) => r());
+});
+form.addEventListener('submit', onCreate);
+
+exercises.forEach((item) => insertCard(list, createExerciseCard(item)));

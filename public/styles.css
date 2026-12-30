@@ -987,3 +987,328 @@ body {
   background: #efeafc;
   color: #8a6fd1;
 }
+
+/* ---------- record loaders (see loaders.js) ---------- */
+
+.record-loader {
+  display: none;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.is-loading > .record-loader {
+  display: flex;
+}
+
+.is-loading > .submit__text {
+  visibility: hidden;
+}
+
+.loader {
+  width: 54px;
+  height: 34px;
+  overflow: visible;
+}
+
+.loader * {
+  transform-box: view-box;
+}
+
+.loader__line {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.loader__line--thin {
+  stroke-width: 1.4;
+  opacity: 0.7;
+}
+
+.loader__line--thick {
+  stroke-width: 3.2;
+}
+
+.loader__solid {
+  fill: #fff;
+}
+
+/* food: steam + chopsticks lifting a grain */
+.loader__rice {
+  fill: #fff;
+  opacity: 0.7;
+}
+
+.loader__steam {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: loader-steam 1.4s ease-out infinite;
+}
+
+.loader__steam:nth-child(2) {
+  animation-delay: 0.45s;
+}
+
+.loader__steam:nth-child(3) {
+  animation-delay: 0.9s;
+}
+
+.loader__chopsticks {
+  transform-origin: 60px 4px;
+  animation: loader-chopsticks 1.4s ease-in-out infinite;
+}
+
+@keyframes loader-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes loader-chopsticks {
+  0%,
+  15% {
+    transform: none;
+  }
+  50%,
+  65% {
+    transform: translate(5px, -8px) rotate(-8deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* treadmill: moving belt, swinging limbs, bobbing runner */
+.loader__belt {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 5 4;
+  animation: loader-belt 0.36s linear infinite;
+}
+
+.loader__runner {
+  animation: loader-bob 0.3s ease-in-out infinite alternate;
+}
+
+.loader__arm-a,
+.loader__arm-b {
+  transform-origin: 30px 10.8px;
+}
+
+.loader__leg-a,
+.loader__leg-b {
+  transform-origin: 27.4px 18.4px;
+}
+
+.loader__arm-a,
+.loader__leg-b {
+  animation: loader-swing 0.6s ease-in-out infinite alternate;
+}
+
+.loader__arm-b,
+.loader__leg-a {
+  animation: loader-swing 0.6s ease-in-out -0.6s infinite alternate-reverse;
+}
+
+@keyframes loader-belt {
+  to {
+    stroke-dashoffset: 9;
+  }
+}
+
+@keyframes loader-bob {
+  to {
+    transform: translateY(-1.4px);
+  }
+}
+
+@keyframes loader-swing {
+  from {
+    transform: rotate(32deg);
+  }
+  to {
+    transform: rotate(-32deg);
+  }
+}
+
+/* dumbbell curl: forearm curls up and down, "+1" on every rep */
+.loader__forearm {
+  transform-origin: 22.6px 24px;
+  animation: loader-curl 1.4s ease-in-out infinite;
+}
+
+.loader__bicep {
+  transform-origin: 21.6px 17px;
+  transform: rotate(-25deg);
+  animation: loader-bicep 1.4s ease-in-out infinite;
+}
+
+@keyframes loader-bicep {
+  0%,
+  8% {
+    transform: rotate(-25deg) scale(1);
+  }
+  45%,
+  58% {
+    transform: rotate(-25deg) scale(1.5);
+  }
+  100% {
+    transform: rotate(-25deg) scale(1);
+  }
+}
+
+.loader__plus {
+  fill: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  opacity: 0;
+  animation: loader-plus 1.4s ease-out infinite;
+}
+
+@keyframes loader-curl {
+  0%,
+  8% {
+    transform: rotate(70deg);
+  }
+  45%,
+  58% {
+    transform: rotate(-50deg);
+  }
+  100% {
+    transform: rotate(70deg);
+  }
+}
+
+@keyframes loader-plus {
+  0%,
+  40% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  52% {
+    opacity: 1;
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+
+/* ---------- exercise sheet and cards ---------- */
+
+.exercise-types {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.exercise-type {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 8px 12px;
+  border: 2px solid transparent;
+  border-radius: 22px;
+  background: #f1f6ff;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.exercise-type:has(input:checked) {
+  border-color: #5b9ef2;
+  background: #e6f0ff;
+  box-shadow: 0 6px 16px rgba(91, 158, 242, 0.22);
+}
+
+.exercise-type:has(input:focus-visible) {
+  outline: 2px solid #5b9ef2;
+  outline-offset: 2px;
+}
+
+.exercise-type__art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 120 / 96;
+}
+
+.exercise-type__art svg {
+  width: 100%;
+  height: 100%;
+}
+
+.exercise-type__name {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.exercise-type__hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.exercise-submit {
+  background: linear-gradient(135deg, #8fc8ff, #5b9ef2);
+  box-shadow: 0 8px 18px rgba(91, 158, 242, 0.32);
+}
+
+.exercise-submit:active:not(:disabled) {
+  box-shadow: 0 4px 10px rgba(91, 158, 242, 0.28);
+}
+
+.food-card__photo--art {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  background: #eaf3ff;
+}
+
+.food-card__photo--art svg {
+  width: 100%;
+  height: 100%;
+}
+
+.food-card--exercise .food-card__kcal {
+  color: #4a8de8;
+}
+
+.food-card--exercise .food-card__servings {
+  background: #f1f6ff;
+}
+
+.food-card--exercise .mini-stepper button {
+  color: #4a8de8;
+}
+
+.food-card--exercise .food-card__record {
+  background: linear-gradient(135deg, #8fc8ff, #5b9ef2);
+}
+
+.food-card__meal--exercise {
+  background: #e3efff;
+  color: #4a8de8;
+}

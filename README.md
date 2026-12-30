@@ -3,7 +3,7 @@
 一个装到 iPhone 主屏幕上使用的 PWA（主屏幕名称 **Health**，猫爪图标，可爱浅色风格），部署在 Vercel。
 
 - **体重**：输入体重（kg，最多两位小数；输入框灰字是上一次成功记录的值，−/+ 每次 0.05 kg），点"记录体重"通过 API 写入健康表格；成功时屏幕中间弹出黑色 toast，失败时在按钮下方显示原因。
-- **添加运动**：体重卡下方和"添加食物"并排的蓝色按钮，目前只是占位，点击没有效果。
+- **添加运动**：和"添加食物"并排的蓝色按钮。选跑步机（爬坡跑）或哑铃弯举（两种都有预制插画），先建运动卡，练完在卡上确认时长 / 组数，再逐张点"记录"。
 - **添加食物**：每顿饭先拍照建卡（选类别：早餐 / 午餐 / 其他，按时间自动选好、可手动改；可填备注），估算热量后每样食物生成一张食物卡，排在"添加食物"按钮下面等待；吃完后在每张卡上确认份数，再逐张点"记录"。待记录的卡片保存在手机本地（localStorage），关掉 App 也不会丢。点"记录"会把这张卡的热量加到表格里今天对应类别的格子上，确认写入后卡片飞走。
 
 ## 结构
@@ -14,6 +14,9 @@ public/            静态前端（直接由 Vercel 托管）
   app.js           体重：输入校验、调用 /api/weight、显示结果
   food.js          添加食物：拍照/压缩、调用 /api/food、食物卡（份数、本地保存）和记录动画
   toast.js/.css    公共组件：屏幕中间的黑色 toast（success / error / info）
+  exercise.js      添加运动：选类型、运动卡（时长 / 组数、今天累计）和记录
+  cards.js         食物卡和运动卡共用：排序、收起动画、写入队列
+  loaders.js       "记录"按钮的加载动画（米饭冒热气 / 爬坡跑步 / 弯举练二头肌）
   styles.css       可爱浅色风格样式（始终浅色）
   sw.js            Service Worker（网络优先，离线时回退缓存；/api 不缓存）
   manifest.webmanifest
@@ -22,6 +25,7 @@ api/
   weight.js        Vercel Function：POST /api/weight，转发到体重写入工作流
   food.js          Vercel Function：POST /api/food，转发到食物热量估算工作流
   food-record.js   Vercel Function：POST /api/food-record，把一张食物卡的热量累加到表格
+  exercise.js      Vercel Function：POST /api/exercise，写入今天某项运动的总量
 scripts/
   dev.mjs          本地开发服务器（模拟 Vercel：静态文件 + /api 路由）
   gen-icons.mjs    生成 PNG 图标（无依赖）
@@ -117,6 +121,26 @@ Content-Type: application/json
 
 因为是累加而不是覆盖，重复请求会重复计入：前端和 Vercel Function 都**不会自动重试**；超时、网络中断、5xx 或流程中断时提示"可能已经记上了，请先看一下表格"，卡片保留，由用户决定是否再点。
 
+### 记录运动卡
+
+前端 → `/api/exercise`：`{ "exercise": "跑步机" | "哑铃弯举", "amount": 65 }`。跑步机按分钟（30 起、5 的倍数），哑铃弯举按组（整数、1 起）。
+
+`/api/exercise` → 真实 API：Alpha Intelligence 上的 "Add Exercise" 工作流。
+
+```http
+POST https://ai.insea.io/api/workflows/31976/run
+Authorization: Bearer <EXERCISE_API_TOKEN>
+Content-Type: application/json
+
+{ "exercise": "跑步机", "amount": 65 }
+```
+
+工作流把今天那一行的对应格子**覆盖**成比例：跑步机 分钟 ÷ 60 写 H 列，哑铃弯举 组数 ÷ 5 写 J 列；不合规的数量（如 25 分钟、1.5 组）在碰表格之前就被拒绝，可用于安全测试。
+
+因为是覆盖，同一天的多张运动卡在这台手机上累加：手机记住今天已记的量（`localStorage` 的 `ht:exerciseTotals`），记录时发送"今天已记 + 这张卡"的总量，卡片上显示"今天 65 → 105 分钟"。同样的总量重发不会重复，所以没收到确认时可以直接再点。
+
+所有写表格的请求（食物记录、运动记录）都排队一个一个发，避免同时累加时丢数据，也保证运动总量在上一笔写完后再计算。
+
 ## 环境变量
 
 | 变量 | 说明 |
@@ -127,6 +151,8 @@ Content-Type: application/json
 | `FOOD_API_URL` | 可选，覆盖默认的食物工作流地址。 |
 | `FOOD_RECORD_API_TOKEN` | 记录卡路里工作流的 API key。不设置时 `/api/food-record` 进入模拟模式，不写入。 |
 | `FOOD_RECORD_API_URL` | 可选，覆盖默认的记录工作流地址。 |
+| `EXERCISE_API_TOKEN` | 运动工作流的 API key。不设置时 `/api/exercise` 进入模拟模式，不写入。 |
+| `EXERCISE_API_URL` | 可选，覆盖默认的运动工作流地址。 |
 
 本地开发：复制 `.env.example` 为 `.env.local` 并填写。线上：Vercel → Project → Settings → Environment Variables。
 

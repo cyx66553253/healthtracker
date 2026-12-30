@@ -8,6 +8,8 @@
 //      shimmers while saving and flies out once the sheet confirms it.
 
 import { toast } from './toast.js';
+import { FLY_OUT_MS, sleep, trimNumber, newId, el, insertCard, collapseCard, enqueueWrite } from './cards.js';
+import { createLoader } from './loaders.js';
 
 const MAX_SIDE = 1280; // uploaded photo, ~200–400 KB
 const THUMB_SIDE = 240; // card thumbnail kept in localStorage, ~15–25 KB
@@ -19,8 +21,6 @@ const SERVINGS_MAX = 20;
 const STORE_KEY = 'ht:pendingFoods';
 const RESULT_PAUSE_MS = 1100; // how long the recognised food name shows before the card appears
 const SHEET_ANIMATION_MS = 320;
-const FLY_OUT_MS = 650;
-const COLLAPSE_MS = 280;
 const MEALS = ['早餐', '午餐', '其他'];
 
 // Default meal category by local time: 6:00–10:59 早餐, 11:00–14:59 午餐, otherwise 其他.
@@ -51,9 +51,6 @@ const state = {
   controller: null,
 };
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const trimNumber = (n) => String(Number(n.toFixed(2)));
-const newId = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 // ---------- pending food cards (persisted) ----------
 
@@ -269,7 +266,7 @@ async function onSubmit(event) {
     foods.unshift(food);
     saveFoods();
     const card = createFoodCard(food, { animate: true });
-    list.prepend(card);
+    insertCard(list, card);
     closeSheet();
     card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } catch (err) {
@@ -285,13 +282,6 @@ async function onSubmit(event) {
 
 // ---------- food card ----------
 
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
 function nextServings(current, direction) {
   const steps = current / SERVINGS_STEP;
   const snapped = direction > 0 ? Math.floor(steps + 1e-9) + 1 : Math.ceil(steps - 1e-9) - 1;
@@ -300,6 +290,7 @@ function nextServings(current, direction) {
 
 function createFoodCard(food, { animate = false } = {}) {
   const card = el('article', animate ? 'food-card is-new' : 'food-card');
+  card.dataset.created = food.createdAt;
   card.addEventListener('animationend', (e) => e.target === card && card.classList.remove('is-new'));
 
   let photo;
@@ -367,7 +358,7 @@ function createFoodCard(food, { animate = false } = {}) {
 
   const record = el('button', 'food-card__record');
   record.type = 'button';
-  record.append(el('span', 'submit__text', '记录'), el('span', 'spinner'));
+  record.append(el('span', 'submit__text', '记录'), createLoader('food'));
   record.addEventListener('click', () => onRecord(card, food, meal, [record, close, minus, plus]));
 
   card.append(close, photo, body, servingsRow, record);
@@ -389,7 +380,7 @@ async function onRecord(card, food, meal, controls) {
   const calories = Math.round(food.kcalPerServing * food.servings);
   let result;
   try {
-    result = await recordFood({ calories, category: meal });
+    result = await enqueueWrite(() => recordFood({ calories, category: meal }));
   } catch (err) {
     // The request may have reached the sheet before the connection dropped.
     console.error(err);
@@ -436,15 +427,6 @@ async function recordFood({ calories, category }) {
   return data;
 }
 
-async function collapseCard(card) {
-  card.style.height = `${card.offsetHeight}px`;
-  void card.offsetHeight; // commit the fixed height before animating to 0
-  card.classList.add('is-collapsing');
-  card.style.height = '0px';
-  await sleep(COLLAPSE_MS);
-  card.remove();
-}
-
 // ---------- wiring ----------
 
 $('add-food').addEventListener('click', openSheet);
@@ -456,4 +438,4 @@ $('food-camera').addEventListener('change', onPhotoChosen);
 $('food-library').addEventListener('change', onPhotoChosen);
 form.addEventListener('submit', onSubmit);
 
-list.append(...foods.map((food) => createFoodCard(food)));
+foods.forEach((food) => insertCard(list, createFoodCard(food)));

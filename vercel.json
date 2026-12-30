@@ -10,6 +10,9 @@
     },
     "api/food-record.js": {
       "maxDuration": 30
+    },
+    "api/exercise.js": {
+      "maxDuration": 30
     }
   },
   "headers": [

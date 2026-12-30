@@ -51,6 +51,104 @@
         <rect x="19.8" y="8.9" width="2.4" height="6.2" rx="1.2" />
       </g>
     </symbol>
+
+    <!-- Exercise illustrations: same semi-realistic style (graphite + chrome,
+         light from the top left, soft ground shadow, sky-blue accent). -->
+    <defs>
+      <linearGradient id="g-graphite" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#6b7280" />
+        <stop offset=".45" stop-color="#374151" />
+        <stop offset="1" stop-color="#1f2937" />
+      </linearGradient>
+      <linearGradient id="g-graphite-light" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#9ca3af" />
+        <stop offset=".5" stop-color="#6b7280" />
+        <stop offset="1" stop-color="#4b5563" />
+      </linearGradient>
+      <linearGradient id="g-belt" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#4b5563" />
+        <stop offset="1" stop-color="#111827" />
+      </linearGradient>
+      <linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#cfe7ff" />
+        <stop offset="1" stop-color="#5b9ef2" />
+      </linearGradient>
+      <linearGradient id="g-chrome" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f9fafb" />
+        <stop offset=".35" stop-color="#d1d5db" />
+        <stop offset=".55" stop-color="#9ca3af" />
+        <stop offset=".8" stop-color="#e5e7eb" />
+        <stop offset="1" stop-color="#6b7280" />
+      </linearGradient>
+      <linearGradient id="g-rubber" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#4b5563" />
+        <stop offset=".5" stop-color="#2b3340" />
+        <stop offset="1" stop-color="#111827" />
+      </linearGradient>
+      <radialGradient id="g-shadow">
+        <stop offset="0" stop-color="#1f2937" stop-opacity=".32" />
+        <stop offset="1" stop-color="#1f2937" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+
+    <symbol id="art-treadmill" viewBox="0 0 120 96">
+      <!-- incline treadmill: the deck rises ~13° toward the front -->
+      <ellipse cx="58" cy="87" rx="54" ry="6" fill="url(#g-shadow)" />
+      <!-- rear foot and front riser that lifts the deck -->
+      <rect x="7" y="81" width="12" height="5" rx="2" fill="#1f2937" />
+      <path d="M93 63.5 104 61l3.5 22.5h-15.5z" fill="url(#g-graphite)" />
+      <rect x="89" y="81.5" width="22" height="5" rx="2" fill="#1f2937" />
+      <!-- rear upright (behind) -->
+      <path d="M92.5 53h4.5L88 17h-4.5z" fill="#374151" />
+      <!-- deck, belt and rollers, drawn flat then tilted up -->
+      <g transform="rotate(-13 12 78.5)">
+        <rect x="8" y="74.5" width="98" height="9" rx="4.5" fill="url(#g-graphite)" />
+        <rect x="11" y="72.8" width="92" height="3.2" rx="1.6" fill="url(#g-belt)" />
+        <path d="M11 78h93" stroke="#fff" stroke-opacity=".22" stroke-width=".9" />
+        <circle cx="12" cy="79" r="3.3" fill="url(#g-graphite-light)" />
+        <circle cx="102" cy="79" r="3.7" fill="url(#g-graphite-light)" />
+        <!-- motor hood at the front -->
+        <path d="M83 74c1.2-5.8 4.8-8.6 10.4-8.6h8.2c3.4 0 5.2 2 5.2 5.2V74z" fill="url(#g-graphite)" />
+        <path d="M88 68.6c1.4-1.2 3.2-1.8 5.6-1.8h7" stroke="#fff" stroke-opacity=".3" stroke-width="1" fill="none" stroke-linecap="round" />
+      </g>
+      <!-- front upright -->
+      <path d="M96 54h5.5L92 16h-5z" fill="url(#g-graphite-light)" />
+      <!-- handrail -->
+      <path d="M89 28.5 61 32" stroke="#374151" stroke-width="4.4" stroke-linecap="round" />
+      <path d="M89 27.4 62 30.8" stroke="#9ca3af" stroke-width="1.2" stroke-linecap="round" />
+      <path d="M61 32 66.5 31.3" stroke="#111827" stroke-width="4.6" stroke-linecap="round" />
+      <!-- console -->
+      <g transform="rotate(-14 96 15)">
+        <rect x="77" y="6" width="36" height="17" rx="4.5" fill="url(#g-graphite)" />
+        <rect x="81" y="9.2" width="21" height="9" rx="2.2" fill="url(#g-screen)" />
+        <path d="M83.5 12h7M83.5 15.3h11" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".85" />
+        <circle cx="107" cy="11.6" r="1.6" fill="#9ca3af" />
+        <circle cx="107" cy="16.6" r="1.6" fill="#5b9ef2" />
+        <path d="M79.5 8.5c1-1.3 2.4-1.9 4.3-1.9h22" stroke="#fff" stroke-opacity=".25" stroke-width="1" fill="none" stroke-linecap="round" />
+      </g>
+    </symbol>
+
+    <symbol id="art-curl" viewBox="0 0 120 96">
+      <ellipse cx="60" cy="86" rx="50" ry="6" fill="url(#g-shadow)" />
+      <!-- curl motion arc -->
+      <path d="M33 33Q60 3 87 30" fill="none" stroke="#5b9ef2" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0.1 6.5" />
+      <path d="M90.6 33.4 83 31.6l5-6.4z" fill="#5b9ef2" />
+      <!-- handle with knurling -->
+      <rect x="35" y="56" width="50" height="9" rx="4.5" fill="url(#g-chrome)" />
+      <path d="M47 57.5l-1.6 6M50 57.5l-1.6 6M53 57.5l-1.6 6M56 57.5l-1.6 6M59 57.5l-1.6 6M62 57.5l-1.6 6M65 57.5l-1.6 6M68 57.5l-1.6 6M71 57.5l-1.6 6M74 57.5l-1.6 6" stroke="#374151" stroke-opacity=".35" stroke-width=".7" />
+      <!-- collars -->
+      <rect x="31" y="53" width="7" height="15" rx="2" fill="url(#g-chrome)" />
+      <rect x="82" y="53" width="7" height="15" rx="2" fill="url(#g-chrome)" />
+      <!-- hex heads: top facet, front face, bottom facet -->
+      <path d="M12.5 39.5h17l3.5 8H9z" fill="#6b7280" />
+      <rect x="9" y="47.5" width="24" height="26" fill="url(#g-rubber)" />
+      <path d="M9 73.5h24l-3.5 8h-17z" fill="#0b111c" />
+      <rect x="12" y="49" width="3" height="23" rx="1.5" fill="#fff" fill-opacity=".16" />
+      <path d="M90.5 39.5h17l3.5 8H87z" fill="#6b7280" />
+      <rect x="87" y="47.5" width="24" height="26" fill="url(#g-rubber)" />
+      <path d="M87 73.5h24l-3.5 8h-17z" fill="#0b111c" />
+      <rect x="90" y="49" width="3" height="23" rx="1.5" fill="#fff" fill-opacity=".16" />
+    </symbol>
   </svg>
 
   <main class="app">
@@ -99,8 +197,7 @@
         <span>＋ 添加食物</span>
         <svg class="quick-actions__icon" aria-hidden="true"><use href="#bowl" /></svg>
       </button>
-      <!-- placeholder: exercise logging is not built yet, so this button does nothing -->
-      <button type="button" class="submit quick-actions__btn quick-actions__btn--exercise" id="add-exercise" aria-disabled="true">
+      <button type="button" class="submit quick-actions__btn quick-actions__btn--exercise" id="add-exercise">
         <span>＋ 添加运动</span>
         <svg class="quick-actions__icon" aria-hidden="true"><use href="#dumbbell" /></svg>
       </button>
@@ -152,6 +249,37 @@
         <span class="submit__text">开始识别</span>
         <span class="spinner" aria-hidden="true"></span>
       </button>
+    </form>
+  </div>
+
+  <!-- Add Exercise sheet: pick a type, the card is created right away -->
+  <div class="sheet" id="exercise-sheet" hidden>
+    <div class="sheet__backdrop" data-close></div>
+    <form class="sheet__panel" id="exercise-form" novalidate role="dialog" aria-modal="true" aria-labelledby="exercise-sheet-title">
+      <div class="sheet__grabber" aria-hidden="true"></div>
+      <header class="sheet__head">
+        <h2 class="sheet__title" id="exercise-sheet-title">添加运动</h2>
+        <button type="button" class="sheet__close" data-close aria-label="关闭">×</button>
+      </header>
+
+      <span class="field-label" id="exercise-type-label">运动类型</span>
+      <div class="exercise-types" role="radiogroup" aria-labelledby="exercise-type-label">
+        <label class="exercise-type">
+          <input class="visually-hidden" type="radio" name="exercise" value="跑步机" checked />
+          <span class="exercise-type__art"><svg viewBox="0 0 120 96" aria-hidden="true"><use href="#art-treadmill" /></svg></span>
+          <span class="exercise-type__name">跑步机</span>
+          <span class="exercise-type__hint">爬坡跑 · 30 分钟起</span>
+        </label>
+        <label class="exercise-type">
+          <input class="visually-hidden" type="radio" name="exercise" value="哑铃弯举" />
+          <span class="exercise-type__art"><svg viewBox="0 0 120 96" aria-hidden="true"><use href="#art-curl" /></svg></span>
+          <span class="exercise-type__name">哑铃弯举</span>
+          <span class="exercise-type__hint">1 组起</span>
+        </label>
+      </div>
+      <p class="field-hint sheet__hint">时长或组数可以练完后在运动卡上确认</p>
+
+      <button type="submit" class="submit exercise-submit">创建运动卡</button>
     </form>
   </div>
 
