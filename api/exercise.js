@@ -1,8 +1,9 @@
 // POST /api/exercise — sets today's total for one exercise.
 //
 // Request (JSON): { "exercise": "跑步机" | "哑铃弯举", "amount": 45 }
-//   跑步机: minutes, at least 30, in steps of 5
+//   跑步机: minutes, at least 10, in steps of 5
 //   哑铃弯举: sets, a whole number, at least 1
+// amount is today's running total, so these limits are wider than one card's.
 //
 // Upstream: the "Add Exercise" workflow on Alpha Intelligence. It finds today's
 // row (Singapore date) on the first tab of the health Google Sheet and
@@ -22,8 +23,8 @@
 const DEFAULT_API_URL = 'https://ai.insea.io/api/workflows/31976/run';
 const UPSTREAM_TIMEOUT_MS = 25_000;
 const RULES = {
-  跑步机: { min: 30, step: 5, max: 600, unit: '分钟', hint: '跑步机从 30 分钟起，每 5 分钟一档' },
-  哑铃弯举: { min: 1, step: 1, max: 100, unit: '组', hint: '哑铃弯举至少 1 组，按整组计' },
+  跑步机: { min: 10, step: 5, max: 600, unit: '分钟', hint: '跑步机从 10 分钟起，每 5 分钟一档' },
+  哑铃弯举: { min: 1, step: 1, max: 300, unit: '组', hint: '哑铃弯举至少 1 组，按整组计' },
 };
 
 export async function POST(request) {

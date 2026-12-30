@@ -19,8 +19,8 @@ const SHEET_ANIMATION_MS = 320;
 
 const TYPES = {
   // kcalPerUnit: rough burn estimate shown on the card (跑步机 ≈ 6 kcal per minute, 哑铃弯举 ≈ 4.5 kcal per set)
-  跑步机: { art: 'art-treadmill', loader: 'treadmill', tag: '有氧运动', kcalPerUnit: 6, unit: '分钟', label: '时长', min: 30, step: 5, max: 600, initial: 30 },
-  哑铃弯举: { art: 'art-curl', loader: 'curl', tag: '重量训练', kcalPerUnit: 4.5, unit: '组', unitNote: '（每组双手12次）', label: '组数', min: 1, step: 1, max: 100, initial: 3 },
+  跑步机: { art: 'art-treadmill', loader: 'treadmill', tag: '有氧运动', kcalPerUnit: 6, unit: '分钟', label: '时长', min: 10, step: 5, max: 120, initial: 30 },
+  哑铃弯举: { art: 'art-curl', loader: 'curl', tag: '重量训练', kcalPerUnit: 4.5, unit: '组', unitNote: '（每组双手12次）', label: '组数', min: 3, step: 3, max: 60, initial: 6 },
 };
 
 const $ = (id) => document.getElementById(id);
@@ -155,7 +155,10 @@ function createExerciseCard(item, { animate = false } = {}) {
     estimate.textContent = type.kcalPerUnit ? `约 ${Math.round(item.amount * type.kcalPerUnit * 10) / 10} kcal` : '';
   };
   const step = (direction) => {
-    item.amount = Math.min(type.max, Math.max(type.min, item.amount + direction * type.step));
+    // snap to the step grid, so an older card at 4 组 goes to 6 or 3
+    const marks = item.amount / type.step;
+    const next = (direction > 0 ? Math.floor(marks + 1e-9) + 1 : Math.ceil(marks - 1e-9) - 1) * type.step;
+    item.amount = Math.min(type.max, Math.max(type.min, next));
     render();
     saveExercises();
   };
