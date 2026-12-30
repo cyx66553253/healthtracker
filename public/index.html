@@ -41,6 +41,16 @@
       <path d="M2.8 11.8h18.4c0 4-3.3 7.2-7.3 7.2h-3.8c-4 0-7.3-3.2-7.3-7.2z" />
       <rect x="8.8" y="19.6" width="6.4" height="1.8" rx=".9" />
     </symbol>
+    <symbol id="dumbbell" viewBox="0 0 24 24">
+      <!-- dumbbell, tilted: bar, two inner plates, two outer plates -->
+      <g transform="rotate(-35 12 12)">
+        <rect x="7" y="10.9" width="10" height="2.2" rx="1.1" />
+        <rect x="4.6" y="6.8" width="3.2" height="10.4" rx="1.6" />
+        <rect x="16.2" y="6.8" width="3.2" height="10.4" rx="1.6" />
+        <rect x="1.8" y="8.9" width="2.4" height="6.2" rx="1.2" />
+        <rect x="19.8" y="8.9" width="2.4" height="6.2" rx="1.2" />
+      </g>
+    </symbol>
   </svg>
 
   <main class="app">
@@ -84,10 +94,15 @@
       <p class="status" id="status" role="status" aria-live="polite"></p>
     </form>
 
-    <div class="food-add">
-      <button type="button" class="submit" id="add-food">
+    <div class="quick-actions">
+      <button type="button" class="submit quick-actions__btn quick-actions__btn--food" id="add-food">
         <span>＋ 添加食物</span>
-        <svg class="food-add__icon" aria-hidden="true"><use href="#bowl" /></svg>
+        <svg class="quick-actions__icon" aria-hidden="true"><use href="#bowl" /></svg>
+      </button>
+      <!-- placeholder: exercise logging is not built yet, so this button does nothing -->
+      <button type="button" class="submit quick-actions__btn quick-actions__btn--exercise" id="add-exercise" aria-disabled="true">
+        <span>＋ 添加运动</span>
+        <svg class="quick-actions__icon" aria-hidden="true"><use href="#dumbbell" /></svg>
       </button>
     </div>
 

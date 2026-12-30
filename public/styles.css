@@ -316,35 +316,53 @@ body {
   border: 0;
 }
 
-/* ---------- add food button ---------- */
+/* ---------- quick actions: 添加食物 / 添加运动 ---------- */
 
-.food-add {
-  display: flex;
-  justify-content: center;
+/* Two equal buttons that together span the weight card's width. */
+.quick-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
   margin-top: 22px;
 }
 
-.food-add .submit {
+.quick-actions__btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  width: auto;
-  min-width: 200px;
+  gap: 6px;
+  min-width: 0;
   margin-top: 0;
-  padding: 0 32px;
-  /* soft mint, so it reads apart from the pink "记录体重" */
+  padding: 0 10px;
+  font-size: 17px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* soft mint, so it reads apart from the pink "记录体重" */
+.quick-actions__btn--food {
   background: linear-gradient(135deg, #7ddcb6, #3fbf9a);
   box-shadow: 0 8px 18px rgba(63, 191, 154, 0.32);
 }
 
-.food-add .submit:active:not(:disabled) {
+.quick-actions__btn--food:active:not(:disabled) {
   box-shadow: 0 4px 10px rgba(63, 191, 154, 0.28);
 }
 
-.food-add__icon {
-  width: 24px;
-  height: 24px;
+/* soft sky blue */
+.quick-actions__btn--exercise {
+  background: linear-gradient(135deg, #8fc8ff, #5b9ef2);
+  box-shadow: 0 8px 18px rgba(91, 158, 242, 0.32);
+}
+
+.quick-actions__btn--exercise:active:not(:disabled) {
+  box-shadow: 0 4px 10px rgba(91, 158, 242, 0.28);
+}
+
+.quick-actions__icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
   fill: #fff;
   transform: translateY(-1px);
 }
