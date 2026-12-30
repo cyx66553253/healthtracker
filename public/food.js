@@ -292,13 +292,6 @@ function el(tag, className, text) {
   return node;
 }
 
-function formatAdded(iso) {
-  const date = new Date(iso);
-  const time = date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
-  const sameDay = date.toDateString() === new Date().toDateString();
-  return sameDay ? `${time} 添加` : `${date.getMonth() + 1}/${date.getDate()} ${time} 添加`;
-}
-
 function nextServings(current, direction) {
   const steps = current / SERVINGS_STEP;
   const snapped = direction > 0 ? Math.floor(steps + 1e-9) + 1 : Math.ceil(steps - 1e-9) - 1;
@@ -331,7 +324,7 @@ function createFoodCard(food, { animate = false } = {}) {
   const meta = el('p', 'food-card__meta');
   meta.append(
     el('span', `food-card__meal food-card__meal--${MEALS.indexOf(meal)}`, meal),
-    `每份 ${trimNumber(food.kcalPerServing)} kcal · ${formatAdded(food.createdAt)}`,
+    `每份 ${trimNumber(food.kcalPerServing)} kcal`,
   );
   body.append(name, kcal, meta);
   if (food.note) body.append(el('p', 'food-card__note', food.note));

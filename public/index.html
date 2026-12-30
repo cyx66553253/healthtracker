@@ -35,6 +35,12 @@
     <symbol id="camera" viewBox="0 0 24 24">
       <path fill-rule="evenodd" d="M9.2 4.5h5.6c.5 0 .9.3 1.1.7l.7 1.5h2.2A2.7 2.7 0 0 1 21.5 9.4v8.4a2.7 2.7 0 0 1-2.7 2.7H5.2a2.7 2.7 0 0 1-2.7-2.7V9.4a2.7 2.7 0 0 1 2.7-2.7h2.2l.7-1.5c.2-.4.6-.7 1.1-.7zM12 9.3a4.1 4.1 0 1 0 0 8.2 4.1 4.1 0 0 0 0-8.2zm0 2a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2z" />
     </symbol>
+    <symbol id="bowl" viewBox="0 0 24 24">
+      <!-- rice bowl: a mound of rice above a rounded bowl on a small foot -->
+      <path d="M5.4 10.6c.7-3.1 3.4-5.3 6.6-5.3s5.9 2.2 6.6 5.3z" />
+      <path d="M2.8 11.8h18.4c0 4-3.3 7.2-7.3 7.2h-3.8c-4 0-7.3-3.2-7.3-7.2z" />
+      <rect x="8.8" y="19.6" width="6.4" height="1.8" rx=".9" />
+    </symbol>
   </svg>
 
   <main class="app">
@@ -79,7 +85,10 @@
     </form>
 
     <div class="food-add">
-      <button type="button" class="submit" id="add-food">＋ 添加食物</button>
+      <button type="button" class="submit" id="add-food">
+        <span>＋ 添加食物</span>
+        <svg class="food-add__icon" aria-hidden="true"><use href="#bowl" /></svg>
+      </button>
     </div>
 
     <div class="food-list" id="food-list" aria-live="polite"></div>
