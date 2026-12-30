@@ -411,11 +411,13 @@ async function onRecord(card, food, meal, controls) {
   await sleep(FLY_OUT_MS);
   await collapseCard(card);
   forgetFood(food.id);
+  // "其他" is the sheet's extra-intake column, so the toast calls it 额外摄入.
+  const label = meal === '其他' ? '额外摄入' : meal;
   if (result.mock) {
-    toast.info('模拟记录', `${meal} +${calories} kcal，未真正写入`);
+    toast.info('模拟记录', `${label} +${calories} kcal，未真正写入`);
   } else {
     const total = result.newValue != null ? ` · 共 ${trimNumber(result.newValue)} kcal` : '';
-    toast.success('记录成功', `${meal} +${calories} kcal${total}`);
+    toast.success('记录成功', `${label} +${calories} kcal${total}`);
   }
 }
 
