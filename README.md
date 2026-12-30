@@ -2,7 +2,7 @@
 
 一个装到 iPhone 主屏幕上使用的 PWA（主屏幕名称 **Health**，猫爪图标，可爱浅色风格），部署在 Vercel。
 
-- **体重**：输入体重（kg），通过 API 写入健康表格，并根据 API 返回显示是否成功。
+- **体重**：输入体重（kg），点"记录体重"通过 API 写入健康表格；成功时屏幕中间弹出黑色 toast，失败时在按钮下方显示原因。
 - **添加食物**：每顿饭先拍照建卡（可填备注），估算热量后每样食物生成一张食物卡，排在"添加食物"按钮下面等待；吃完后在每张卡上确认份数，再逐张点"记录"。待记录的卡片保存在手机本地（localStorage），关掉 App 也不会丢。保存记录的接口还没有，"记录"目前只播放动画、不会真正保存。
 
 ## 结构
@@ -12,6 +12,7 @@ public/            静态前端（直接由 Vercel 托管）
   index.html       页面 + iOS PWA meta
   app.js           体重：输入校验、调用 /api/weight、显示结果
   food.js          添加食物：拍照/压缩、调用 /api/food、食物卡（份数、本地保存）和记录动画
+  toast.js/.css    公共组件：屏幕中间的黑色 toast（success / error / info）
   styles.css       可爱浅色风格样式（始终浅色）
   sw.js            Service Worker（网络优先，离线时回退缓存；/api 不缓存）
   manifest.webmanifest
@@ -25,6 +26,19 @@ scripts/
 ```
 
 前端只调用自己的 `/api/*`，由 Vercel Function 带上 token 转发到真实 API，token 不会出现在浏览器里。
+
+## 公共组件：toast
+
+```js
+import { toast } from './toast.js';
+
+toast.success('记录成功', '70.5 kg');        // 粉色圆章 + 画出的对勾 + 小火花
+toast.error('保存失败', '网络错误');          // 红色圆章 + 叉 + 轻微抖动
+toast.info('还没保存', '记录功能还没接入');   // 灰色圆章 + i
+toast.success('标题', '说明', { duration: 3000 }); // 默认 2.2 秒后消失
+```
+
+新的 toast 会替换屏幕上正在显示的那个；它不挡点击。样式在 `toast.css`，系统开启"减少动态效果"时动画会被跳过。
 
 ## API 约定
 

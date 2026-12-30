@@ -6,6 +6,8 @@
 //      fly-out animation. Saving the record is not supported yet
 //      (see recordFood below).
 
+import { toast } from './toast.js';
+
 const MAX_SIDE = 1280; // uploaded photo, ~200–400 KB
 const THUMB_SIDE = 240; // card thumbnail kept in localStorage, ~15–25 KB
 const JPEG_QUALITY = 0.82;
@@ -30,7 +32,6 @@ const statusEl = $('food-status');
 const submitBtn = $('food-submit');
 const list = $('food-list');
 const countEl = $('food-count');
-const toastEl = $('toast');
 
 const state = {
   photo: null, // resized JPEG Blob for upload
@@ -64,7 +65,7 @@ function saveFoods() {
     localStorage.setItem(STORE_KEY, JSON.stringify(foods));
   } catch (err) {
     console.warn('could not save food cards', err);
-    showToast('手机存储空间不足，这张卡片关掉 App 后可能会丢失');
+    toast.error('存储空间不足', '这张卡片关掉 App 后可能会丢失');
   }
 }
 
@@ -376,7 +377,7 @@ async function onRecord(card, food, controls) {
     card.classList.remove('is-recording');
     recordBtn.classList.remove('is-loading');
     controls.forEach((c) => (c.disabled = false));
-    showToast('记录失败，请再试一次');
+    toast.error('记录失败', '请再试一次');
     return;
   }
 
@@ -386,7 +387,8 @@ async function onRecord(card, food, controls) {
   await collapseCard(card);
   forgetFood(food.id);
   const kcal = Math.round(food.kcalPerServing * food.servings);
-  showToast(result.saved ? `已记录 ${kcal} kcal` : '记录功能还没接入，这次没有保存');
+  if (result.saved) toast.success('记录成功', `${food.foodType} · ${kcal} kcal`);
+  else toast.info('还没保存', '记录功能还没接入');
 }
 
 // Saving a food record is not supported yet: there is no record API.
@@ -405,16 +407,6 @@ async function collapseCard(card) {
   card.style.height = '0px';
   await sleep(COLLAPSE_MS);
   card.remove();
-}
-
-// ---------- toast ----------
-
-let toastTimer;
-function showToast(message) {
-  toastEl.textContent = message;
-  toastEl.classList.add('is-visible');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 2600);
 }
 
 // ---------- wiring ----------

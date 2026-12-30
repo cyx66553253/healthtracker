@@ -1,0 +1,181 @@
+/* Shared center toast (see toast.js) */
+
+.toast {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 100;
+  width: max-content;
+  min-width: 168px;
+  max-width: min(300px, calc(100vw - 48px));
+  padding: 24px 26px 20px;
+  border-radius: 26px;
+  background: rgba(18, 18, 20, 0.9);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.8);
+}
+
+.toast.is-visible {
+  animation: toast-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.toast.is-leaving {
+  animation: toast-out 0.25s ease forwards;
+}
+
+.toast__badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  animation: toast-badge-pop 0.5s 0.05s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.toast--success .toast__badge {
+  background: linear-gradient(135deg, #ff9f87, #ff7f8e);
+  animation:
+    toast-badge-pop 0.5s 0.05s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    toast-ring 0.9s 0.35s ease-out;
+}
+
+.toast--error .toast__badge {
+  background: #e2574c;
+  animation:
+    toast-badge-pop 0.5s 0.05s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    toast-shake 0.4s 0.55s ease-in-out;
+}
+
+.toast__badge svg {
+  width: 56px;
+  height: 56px;
+}
+
+.toast__mark {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: toast-draw 0.4s 0.3s ease-out forwards;
+}
+
+.toast__spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+  animation: toast-spark 0.7s 0.4s ease-out forwards;
+}
+
+.toast__spark:nth-child(even) {
+  background: #ffb3a7;
+}
+
+.toast__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.toast__message {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.7);
+  font-variant-numeric: tabular-nums;
+}
+
+.toast__message:empty {
+  display: none;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes toast-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+}
+
+@keyframes toast-badge-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes toast-ring {
+  from {
+    box-shadow: 0 0 0 0 rgba(255, 127, 142, 0.6);
+  }
+  to {
+    box-shadow: 0 0 0 20px rgba(255, 127, 142, 0);
+  }
+}
+
+@keyframes toast-shake {
+  25% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}
+
+@keyframes toast-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes toast-spark {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(-24px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-50px) scale(0.3);
+  }
+}

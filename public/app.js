@@ -1,14 +1,14 @@
 import './food.js';
+import { toast } from './toast.js';
 
 const MIN_KG = 20;
 const MAX_KG = 300;
-const LAST_KEY = 'ht:lastWeight';
+const LAST_KEY = 'ht:lastWeight'; // last saved weight, only used as the stepper's starting point
 
 const form = document.getElementById('weight-form');
 const input = document.getElementById('weight');
 const submitBtn = document.getElementById('submit');
 const statusEl = document.getElementById('status');
-const lastEl = document.getElementById('last');
 
 function greeting(hour) {
   if (hour < 5) return '夜深啦，早点休息';
@@ -41,7 +41,6 @@ function formatKg(value) {
 
 function setStatus(message, kind) {
   statusEl.textContent = message;
-  statusEl.classList.toggle('is-success', kind === 'success');
   statusEl.classList.toggle('is-error', kind === 'error');
 }
 
@@ -56,21 +55,6 @@ function loadLast() {
   } catch {
     return null;
   }
-}
-
-function renderLast() {
-  const last = loadLast();
-  if (!last) {
-    lastEl.textContent = '';
-    return;
-  }
-  const when = new Date(last.recordedAt).toLocaleString('zh-CN', {
-    month: 'numeric',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-  lastEl.textContent = `上次 ${formatKg(last.weightKg)} kg · ${when}`;
 }
 
 // ---------- stepper buttons ----------
@@ -133,12 +117,9 @@ form.addEventListener('submit', async (event) => {
       LAST_KEY,
       JSON.stringify({ weightKg: data.weightKg, recordedAt: data.recordedAt }),
     );
-    renderLast();
-    setStatus(
-      data.mock
-        ? `记好啦 ${formatKg(data.weightKg)} kg（模拟模式：尚未配置 API，未真正写入）`
-        : `记好啦！${formatKg(data.weightKg)} kg 已保存`,
-      'success',
+    toast.success(
+      '记录成功',
+      data.mock ? `${formatKg(data.weightKg)} kg · 模拟模式，未写入` : `${formatKg(data.weightKg)} kg`,
     );
     input.value = '';
   } catch (err) {
@@ -149,7 +130,6 @@ form.addEventListener('submit', async (event) => {
   }
 });
 
-renderLast();
 
 // ---------- service worker ----------
 

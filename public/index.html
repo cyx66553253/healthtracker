@@ -20,6 +20,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
 
   <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/toast.css" />
 </head>
 <body>
   <!-- reusable paw glyph -->
@@ -70,14 +71,12 @@
       </div>
 
       <button type="submit" class="submit" id="submit">
-        <span class="submit__text">记下来</span>
+        <span class="submit__text">记录体重</span>
         <span class="spinner" aria-hidden="true"></span>
       </button>
 
       <p class="status" id="status" role="status" aria-live="polite"></p>
     </form>
-
-    <p class="last" id="last"></p>
 
     <section class="card food-panel" aria-labelledby="food-title">
       <div class="card__head">
@@ -131,7 +130,6 @@
     </form>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="/app.js" type="module"></script>
 </body>
