@@ -1,0 +1,14 @@
+{
+  "name": "health-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "iOS PWA for logging health data (weight first), hosted on Vercel",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "icons": "node scripts/gen-icons.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
