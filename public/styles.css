@@ -333,6 +333,13 @@ body {
   min-width: 200px;
   margin-top: 0;
   padding: 0 32px;
+  /* soft mint, so it reads apart from the pink "记录体重" */
+  background: linear-gradient(135deg, #7ddcb6, #3fbf9a);
+  box-shadow: 0 8px 18px rgba(63, 191, 154, 0.32);
+}
+
+.food-add .submit:active:not(:disabled) {
+  box-shadow: 0 4px 10px rgba(63, 191, 154, 0.28);
 }
 
 .food-add__icon {
