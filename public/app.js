@@ -1,3 +1,5 @@
+import './food.js';
+
 const MIN_KG = 20;
 const MAX_KG = 300;
 const LAST_KEY = 'ht:lastWeight';

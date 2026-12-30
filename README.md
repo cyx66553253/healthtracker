@@ -1,25 +1,30 @@
 # Health（健康记录）
 
-一个装到 iPhone 主屏幕上使用的 PWA（主屏幕名称 **Health**，猫爪图标，可爱浅色风格），部署在 Vercel。第一个功能：输入体重（kg），通过 API 写入，并根据 API 返回显示是否成功。
+一个装到 iPhone 主屏幕上使用的 PWA（主屏幕名称 **Health**，猫爪图标，可爱浅色风格），部署在 Vercel。
+
+- **体重**：输入体重（kg），通过 API 写入健康表格，并根据 API 返回显示是否成功。
+- **Add Food**：拍一张食物照片（可填备注和份数），估算热量后生成一张食物卡；点"记录"播放记录动画。保存记录的接口还没有，目前不会真正保存。
 
 ## 结构
 
 ```
 public/            静态前端（直接由 Vercel 托管）
   index.html       页面 + iOS PWA meta
-  app.js           输入校验、调用 /api/weight、显示结果
+  app.js           体重：输入校验、调用 /api/weight、显示结果
+  food.js          Add Food：拍照/压缩、调用 /api/food、食物卡和记录动画
   styles.css       可爱浅色风格样式（始终浅色）
   sw.js            Service Worker（网络优先，离线时回退缓存；/api 不缓存）
   manifest.webmanifest
   icons/           由 scripts/gen-icons.mjs 生成
 api/
-  weight.js        Vercel Function：POST /api/weight，转发到真实数据 API
+  weight.js        Vercel Function：POST /api/weight，转发到体重写入工作流
+  food.js          Vercel Function：POST /api/food，转发到食物热量估算工作流
 scripts/
   dev.mjs          本地开发服务器（模拟 Vercel：静态文件 + /api 路由）
   gen-icons.mjs    生成 PNG 图标（无依赖）
 ```
 
-前端只调用自己的 `/api/weight`，由 Vercel Function 带上 token 转发到真实 API，token 不会出现在浏览器里。
+前端只调用自己的 `/api/*`，由 Vercel Function 带上 token 转发到真实 API，token 不会出现在浏览器里。
 
 ## API 约定
 
@@ -52,12 +57,40 @@ Content-Type: application/json
 
 工作流按新加坡日期找到健康 Google 表格第一个标签页 A 列的今天，把体重写进同一行的 B 列，回读核对后返回 `data.outputs.result`。只有 `data.status === "succeeded"` 且 `result === true` 才算写入成功。
 
+### 食物热量
+
+前端 → `/api/food`（multipart/form-data）：`food_photo`（前端先压缩成最长边 1280px 的 JPEG）、`note`（选填）。
+
+```json
+{ "ok": true, "foodType": "煎鸡蛋（每个）", "kcalPerServing": 90, "servings": 0.5, "note": "吃了一半", "requestId": "..." }
+{ "ok": true, "mock": true, ... }          // 未配置 FOOD_API_TOKEN 时
+{ "ok": false, "code": "not_food", "error": "没认出照片里的食物，换个角度再拍一张试试" }
+```
+
+`/api/food` → 真实 API：Alpha Intelligence 上的 "Health - Add Food" 工作流（只分析，不写任何地方）。
+
+```http
+POST https://ai.insea.io/api/workflows/31967/run
+Authorization: Bearer <FOOD_API_TOKEN>
+Content-Type: multipart/form-data
+
+food_photo=<图片文件>, note=<备注>
+```
+
+工作流返回 `food_type`、`kcal_per_serving`（完整一份的热量）、`servings`（按照片和备注估算实际吃了几份，例如"吃了一半"为 0.5）。认不出食物时返回 `food_type: "无法识别"`、热量 0。
+
+食物卡上的热量 = `kcal_per_serving × servings × 份数`，其中"份数"是弹窗里用户填的倍数（照片里的量吃了几份，默认 1）。
+
+"记录"按钮目前调用 `public/food.js` 里的 `recordFood()`，它只等待动画播放、返回 `saved: false`；有了记录接口后替换这个函数即可。
+
 ## 环境变量
 
 | 变量 | 说明 |
 | --- | --- |
 | `WEIGHT_API_TOKEN` | 工作流的 API key，作为 `Authorization: Bearer <token>` 发送。不设置时 `/api/weight` 进入模拟模式，只返回成功、不写入。 |
-| `WEIGHT_API_URL` | 可选，覆盖默认的工作流地址。 |
+| `WEIGHT_API_URL` | 可选，覆盖默认的体重工作流地址。 |
+| `FOOD_API_TOKEN` | 食物热量工作流的 API key。不设置时 `/api/food` 返回模拟结果。 |
+| `FOOD_API_URL` | 可选，覆盖默认的食物工作流地址。 |
 
 本地开发：复制 `.env.example` 为 `.env.local` 并填写。线上：Vercel → Project → Settings → Environment Variables。
 

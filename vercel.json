@@ -2,7 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "outputDirectory": "public",
   "functions": {
-    "api/weight.js": { "maxDuration": 30 }
+    "api/weight.js": { "maxDuration": 30 },
+    "api/food.js": { "maxDuration": 60 }
   },
   "headers": [
     {
