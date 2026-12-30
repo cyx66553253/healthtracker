@@ -1434,54 +1434,136 @@ body {
 
 /* ---------- "还能吃多少？" sheet ---------- */
 
-.gap-art {
-  width: 170px;
-  margin: -4px auto 2px;
+/* loading: chopsticks pick a grain, it flies to a spinning number */
+.gap-loading {
+  margin: 4px 0 18px;
+  text-align: center;
 }
 
-.gap-art svg {
-  display: block;
-  width: 100%;
+.gap-loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
 }
 
-/* the drawing lives in a <symbol>, so page CSS can't select inside it;
-   the --rice variable is inherited into it and hides the rice and steam */
-.gap-art.is-empty {
-  --rice: 0;
+.gap-loader__art {
+  width: 150px;
+  overflow: visible;
 }
 
-.cat-bowl__steam path {
+.gap-loader__art * {
+  transform-box: view-box;
+}
+
+.gap-loader__count {
+  min-width: 108px;
+  margin: 0;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.gap-loader__count strong {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.gap-loader__count > span {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-2);
+}
+
+.gap-loading__text {
+  margin: 6px 0 0;
+  color: var(--text-2);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.gap-loader__steam path {
   opacity: 0;
   animation: loader-steam 1.6s ease-out infinite;
 }
 
-.cat-bowl__steam path:nth-child(2) {
+.gap-loader__steam path:nth-child(2) {
   animation-delay: 0.5s;
 }
 
-.cat-bowl__steam path:nth-child(3) {
+.gap-loader__steam path:nth-child(3) {
   animation-delay: 1s;
 }
 
-.gap-art.is-thinking svg {
-  animation: gap-think 0.9s ease-in-out infinite alternate;
+.gap-loader__sticks {
+  transform-origin: 108px 6px;
+  animation: gap-sticks 1.2s ease-in-out infinite;
 }
 
-@keyframes gap-think {
-  from {
-    transform: rotate(-3deg);
+.gap-loader__held {
+  animation: gap-held 1.2s linear infinite;
+}
+
+.gap-loader__grain {
+  opacity: 0;
+  transform-origin: 71px 24.4px; /* spin around the grain itself, not the drawing's corner */
+  animation: gap-grain 1.2s ease-out infinite;
+}
+
+/* dip into the rice, pick a grain, lift it out */
+@keyframes gap-sticks {
+  0%,
+  30% {
+    transform: none;
   }
-  to {
-    transform: rotate(3deg) translateY(-2px);
+  55%,
+  70% {
+    transform: translate(6px, -14px) rotate(-6deg);
+  }
+  100% {
+    transform: none;
   }
 }
 
-.gap-loading {
-  margin: 6px 0 18px;
-  color: var(--text-2);
-  font-size: 15px;
-  font-weight: 700;
-  text-align: center;
+/* the grain sits in the chopsticks while they lift */
+@keyframes gap-held {
+  0%,
+  28% {
+    opacity: 0;
+  }
+  32%,
+  58% {
+    opacity: 1;
+  }
+  60%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* then it hops up and arcs down into the number on the right */
+@keyframes gap-grain {
+  0%,
+  58% {
+    opacity: 0;
+    transform: none;
+  }
+  62% {
+    opacity: 1;
+    transform: none;
+  }
+  74% {
+    opacity: 1;
+    transform: translate(20px, -9px) rotate(120deg);
+  }
+  92% {
+    opacity: 0.9;
+    transform: translate(48px, 14px) rotate(300deg) scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(54px, 18px) rotate(340deg) scale(0.6);
+  }
 }
 
 .gap-dots::after {
@@ -1548,7 +1630,7 @@ body {
   letter-spacing: -0.01em;
 }
 
-.gap-card__value span {
+.gap-card__value > span {
   font-size: 16px;
   font-weight: 800;
   color: var(--text-2);
@@ -1654,4 +1736,46 @@ body {
   color: var(--danger);
   font-size: 15px;
   font-weight: 700;
+}
+
+/* ---------- rolling digits (odometer), see gap.js ---------- */
+
+.odo {
+  display: inline-flex;
+  vertical-align: bottom;
+}
+
+/* one digit window: shows a single row of its strip */
+.odo__col {
+  display: inline-block;
+  height: 1.1em;
+  overflow: hidden;
+  line-height: 1.1em;
+}
+
+.odo__strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--d, 1s) cubic-bezier(0.18, 0.85, 0.25, 1);
+}
+
+.odo__strip > span {
+  display: block;
+  height: 1.1em;
+  text-align: center;
+}
+
+/* loading: the strips spin endlessly (10 rows = 11em) */
+.odo--spin .odo__strip {
+  transition: none;
+  animation: odo-spin var(--d, 0.5s) linear infinite;
+}
+
+@keyframes odo-spin {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-11em);
+  }
 }

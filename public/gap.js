@@ -1,16 +1,18 @@
 // "还能吃多少？" — the hungry-cat button in the header opens a sheet with
 // today's calorie gap (from /api/calorie-gap, read-only) and the gap after a
-// regular workout (+250 kcal). Numbers count up, the gap is shown in bowls of
-// rice, and a bar shows how much extra room a workout gives.
+// regular workout (+250 kcal). While it loads, chopsticks pick rice and the
+// digits spin like a slot machine; then each digit rolls up like an odometer
+// to the real number, the gap is shown in bowls of rice, and a bar shows how
+// much extra room a workout gives.
 
 const RICE_BOWL_KCAL = 230; // one bowl of cooked white rice, about 200 g
 const MAX_BOWLS = 8;
-const COUNT_MS = 900;
+const ROW_EM = 1.1; // height of one digit in a rolling strip (matches .odo in styles.css)
+const SPIN_SECONDS = [0.62, 0.47, 0.35, 0.26]; // loading: each digit spins at its own speed
 const SHEET_ANIMATION_MS = 320;
 
 const $ = (id) => document.getElementById(id);
 const sheet = $('gap-sheet');
-const art = $('gap-art');
 const loading = $('gap-loading');
 const result = $('gap-result');
 const errorBox = $('gap-error');
@@ -37,7 +39,73 @@ function show(state) {
   loading.hidden = state !== 'loading';
   result.hidden = state !== 'result';
   errorBox.hidden = state !== 'error';
-  art.classList.toggle('is-thinking', state === 'loading');
+  if (state === 'loading') spinDigits($('gap-ticker'));
+}
+
+// ---------- rolling digits (odometer) ----------
+
+// a vertical strip of digits 0–9, repeated, that slides up inside one digit window
+function digitStrip(length) {
+  const strip = document.createElement('span');
+  strip.className = 'odo__strip';
+  for (let i = 0; i < length; i += 1) {
+    const digit = document.createElement('span');
+    digit.textContent = String(i % 10);
+    strip.append(digit);
+  }
+  return strip;
+}
+
+function digitColumn(strip) {
+  const col = document.createElement('span');
+  col.className = 'odo__col';
+  col.append(strip);
+  return col;
+}
+
+// loading: four digits spinning endlessly like a slot machine
+function spinDigits(node) {
+  node.removeAttribute('aria-label');
+  if (reducedMotion.matches) {
+    node.textContent = '···';
+    return;
+  }
+  const odo = document.createElement('span');
+  odo.className = 'odo odo--spin';
+  odo.setAttribute('aria-hidden', 'true');
+  SPIN_SECONDS.forEach((seconds, i) => {
+    const strip = digitStrip(11); // 0–9 plus a trailing 0 so the loop is seamless
+    strip.style.setProperty('--d', `${seconds}s`);
+    strip.style.animationDelay = `${-i * 0.13}s`;
+    odo.append(digitColumn(strip));
+  });
+  node.replaceChildren(odo);
+}
+
+// result: every digit rolls up from 0 and settles on the real number;
+// the ones digit spins the most rounds, like a counter climbing
+function rollTo(node, value) {
+  const digits = String(value).split('');
+  node.setAttribute('aria-label', `${value}`);
+  const odo = document.createElement('span');
+  odo.className = 'odo';
+  odo.setAttribute('aria-hidden', 'true');
+  const strips = digits.map((ch, i) => {
+    const fromRight = digits.length - 1 - i;
+    const rounds = reducedMotion.matches ? 0 : 1 + Math.min(fromRight === 0 ? 2 : fromRight === 1 ? 1 : 0, 2);
+    const strip = digitStrip(rounds * 10 + 10);
+    strip.style.setProperty('--d', `${0.9 + (digits.length - fromRight) * 0.12}s`);
+    odo.append(digitColumn(strip));
+    return { strip, index: rounds * 10 + Number(ch) };
+  });
+  node.replaceChildren(odo);
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      strips.forEach(({ strip, index }) => {
+        strip.style.transform = `translateY(-${index * ROW_EM}em)`;
+      });
+    }),
+  );
 }
 
 async function load() {
@@ -61,11 +129,10 @@ function render({ deficit, withExercise, mock }) {
   const move = Math.max(0, Math.round(withExercise));
   const extra = Math.max(0, move - now);
 
-  art.classList.toggle('is-empty', now === 0); // an empty bowl when nothing is left
   show('result');
 
-  countUp($('gap-now'), now);
-  countUp($('gap-move'), move);
+  rollTo($('gap-now'), now);
+  rollTo($('gap-move'), move);
   $('gap-plus').textContent = `+${extra}`;
 
   renderBowls(now);
@@ -108,22 +175,6 @@ function renderBowls(kcal) {
     more.textContent = '…';
     box.append(more);
   }
-}
-
-function countUp(node, to) {
-  if (reducedMotion.matches || to === 0) {
-    node.textContent = String(to);
-    return;
-  }
-  const start = performance.now();
-  const tick = (t) => {
-    const p = Math.min(1, (t - start) / COUNT_MS);
-    const eased = 1 - (1 - p) ** 3;
-    node.textContent = String(Math.round(to * eased));
-    if (p < 1) requestAnimationFrame(tick);
-  };
-  node.textContent = '0';
-  requestAnimationFrame(tick);
 }
 
 const trim = (n) => String(Number(n.toFixed(1)));
