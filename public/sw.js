@@ -1,6 +1,6 @@
 // Network-first service worker: always try the network so new deploys show up
 // immediately, fall back to the cached copy when offline. API calls are never cached.
-const CACHE = 'ht-shell-v1';
+const CACHE = 'ht-shell-v2';
 const SHELL = [
   '/',
   '/index.html',

@@ -1,6 +1,6 @@
-# 健康记录 Health Tracker
+# Health（健康记录）
 
-一个装到 iPhone 主屏幕上使用的 PWA，部署在 Vercel。第一个功能：输入体重（kg），通过 API 写入，并根据 API 返回显示是否成功。
+一个装到 iPhone 主屏幕上使用的 PWA（主屏幕名称 **Health**，猫爪图标，可爱浅色风格），部署在 Vercel。第一个功能：输入体重（kg），通过 API 写入，并根据 API 返回显示是否成功。
 
 ## 结构
 
@@ -8,7 +8,7 @@
 public/            静态前端（直接由 Vercel 托管）
   index.html       页面 + iOS PWA meta
   app.js           输入校验、调用 /api/weight、显示结果
-  styles.css       iOS 风格样式，支持深色模式
+  styles.css       可爱浅色风格样式（始终浅色）
   sw.js            Service Worker（网络优先，离线时回退缓存；/api 不缓存）
   manifest.webmanifest
   icons/           由 scripts/gen-icons.mjs 生成
@@ -68,3 +68,5 @@ npm run dev        # http://localhost:3000
 ## 安装到 iPhone
 
 用 Safari 打开部署后的地址 → 分享 → **添加到主屏幕**。
+
+已经添加过的话，改了图标或名称后需要先从主屏幕删除，再重新"添加到主屏幕"，iOS 才会用新的图标和名称。

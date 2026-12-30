@@ -8,11 +8,20 @@ const submitBtn = document.getElementById('submit');
 const statusEl = document.getElementById('status');
 const lastEl = document.getElementById('last');
 
-document.getElementById('today').textContent = new Date().toLocaleDateString('zh-CN', {
+function greeting(hour) {
+  if (hour < 5) return '夜深啦，早点休息';
+  if (hour < 11) return '早上好';
+  if (hour < 13) return '中午好';
+  if (hour < 18) return '下午好';
+  return '晚上好';
+}
+
+const now = new Date();
+document.getElementById('today').textContent = `${now.toLocaleDateString('zh-CN', {
   month: 'long',
   day: 'numeric',
   weekday: 'long',
-});
+})} · ${greeting(now.getHours())}`;
 
 // ---------- helpers ----------
 
@@ -59,7 +68,7 @@ function renderLast() {
     hour: '2-digit',
     minute: '2-digit',
   });
-  lastEl.textContent = `上次记录：${formatKg(last.weightKg)} kg · ${when}`;
+  lastEl.textContent = `上次 ${formatKg(last.weightKg)} kg · ${when}`;
 }
 
 // ---------- stepper buttons ----------
@@ -125,8 +134,8 @@ form.addEventListener('submit', async (event) => {
     renderLast();
     setStatus(
       data.mock
-        ? `✓ 已提交 ${formatKg(data.weightKg)} kg（模拟模式：尚未配置 API，未真正写入）`
-        : `✓ 已保存 ${formatKg(data.weightKg)} kg`,
+        ? `记好啦 ${formatKg(data.weightKg)} kg（模拟模式：尚未配置 API，未真正写入）`
+        : `记好啦！${formatKg(data.weightKg)} kg 已保存`,
       'success',
     );
     input.value = '';
