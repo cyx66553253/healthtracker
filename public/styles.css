@@ -1308,3 +1308,11 @@ body {
   background: #e3efff;
   color: #4a8de8;
 }
+
+/* small grey note after the unit, e.g. 3 组（每组双手12次） */
+.food-card__kcal .food-card__unit-note {
+  margin-left: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}

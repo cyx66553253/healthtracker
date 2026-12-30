@@ -20,7 +20,7 @@ const SHEET_ANIMATION_MS = 320;
 const TYPES = {
   // kcalPerUnit: rough burn estimate shown on the card (跑步机 ≈ 6 kcal per minute, 哑铃弯举 ≈ 18 kcal per set)
   跑步机: { art: 'art-treadmill', loader: 'treadmill', tag: '有氧运动', kcalPerUnit: 6, unit: '分钟', label: '时长', min: 30, step: 5, max: 600, initial: 30 },
-  哑铃弯举: { art: 'art-curl', loader: 'curl', tag: '重量训练', kcalPerUnit: 18, unit: '组', label: '组数', min: 1, step: 1, max: 100, initial: 3 },
+  哑铃弯举: { art: 'art-curl', loader: 'curl', tag: '重量训练', kcalPerUnit: 18, unit: '组', unitNote: '（每组双手12次）', label: '组数', min: 1, step: 1, max: 100, initial: 3 },
 };
 
 const $ = (id) => document.getElementById(id);
@@ -128,6 +128,7 @@ function createExerciseCard(item, { animate = false } = {}) {
   const value = el('p', 'food-card__kcal');
   const valueNum = el('strong');
   value.append(valueNum, el('span', '', ` ${type.unit}`));
+  if (type.unitNote) value.append(el('span', 'food-card__unit-note', type.unitNote));
   const meta = el('p', 'food-card__meta');
   const estimate = el('span');
   meta.append(el('span', 'food-card__meal food-card__meal--exercise', type.tag), estimate);
