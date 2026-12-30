@@ -26,7 +26,6 @@ const $ = (id) => document.getElementById(id);
 const sheet = $('exercise-sheet');
 const form = $('exercise-form');
 const list = $('food-list');
-const renderers = new Set(); // cards' "today" lines, refreshed when totals change
 
 // ---------- pending exercise cards (persisted) ----------
 
@@ -129,8 +128,7 @@ function createExerciseCard(item, { animate = false } = {}) {
   const valueNum = el('strong');
   value.append(valueNum, el('span', '', ` ${type.unit}`));
   const meta = el('p', 'food-card__meta');
-  const metaText = el('span');
-  meta.append(el('span', 'food-card__meal food-card__meal--exercise', type.tag), metaText);
+  meta.append(el('span', 'food-card__meal food-card__meal--exercise', type.tag));
   body.append(name, value, meta);
 
   const row = el('div', 'food-card__servings');
@@ -150,9 +148,6 @@ function createExerciseCard(item, { animate = false } = {}) {
     out.textContent = String(item.amount);
     minus.disabled = item.amount <= type.min;
     plus.disabled = item.amount >= type.max;
-    const recorded = recordedToday(item.exercise);
-    // today's total from this phone → the total after recording this card
-    metaText.textContent = recorded ? `今天 ${recorded} → ${recorded + item.amount} ${type.unit}` : '';
   };
   const step = (direction) => {
     item.amount = Math.min(type.max, Math.max(type.min, item.amount + direction * type.step));
@@ -162,13 +157,11 @@ function createExerciseCard(item, { animate = false } = {}) {
   minus.addEventListener('click', () => step(-1));
   plus.addEventListener('click', () => step(1));
   render();
-  renderers.add(render);
 
   const close = el('button', 'food-card__close', '×');
   close.type = 'button';
   close.setAttribute('aria-label', `删除 ${item.exercise}`);
   close.addEventListener('click', async () => {
-    renderers.delete(render);
     await collapseCard(card);
     forgetExercise(item.id);
   });
@@ -176,13 +169,13 @@ function createExerciseCard(item, { animate = false } = {}) {
   const record = el('button', 'food-card__record');
   record.type = 'button';
   record.append(el('span', 'submit__text', '记录'), createLoader(type.loader));
-  record.addEventListener('click', () => onRecord(card, item, render, [record, close, minus, plus]));
+  record.addEventListener('click', () => onRecord(card, item, [record, close, minus, plus]));
 
   card.append(close, art, body, row, record);
   return card;
 }
 
-async function onRecord(card, item, render, controls) {
+async function onRecord(card, item, controls) {
   if (card.classList.contains('is-recording')) return;
   if (!navigator.onLine) {
     toast.error('没有网络', '联网后再记录');
@@ -213,19 +206,19 @@ async function onRecord(card, item, render, controls) {
     card.classList.remove('is-recording');
     recordBtn.classList.remove('is-loading');
     controls.forEach((c) => (c.disabled = false));
-    render();
+    // a card at its min/max keeps that stepper button disabled
+    controls[2].disabled = item.amount <= TYPES[item.exercise].min;
+    controls[3].disabled = item.amount >= TYPES[item.exercise].max;
     if (result.unknown) toast.error('没有收到确认', result.error, { duration: 4500 });
     else toast.error('记录失败', result.error || '请稍后再试', { duration: 3500 });
     return;
   }
 
-  renderers.delete(render);
   card.classList.remove('is-recording');
   card.classList.add('is-flying');
   await sleep(FLY_OUT_MS);
   await collapseCard(card);
   forgetExercise(item.id);
-  renderers.forEach((r) => r()); // other cards of the same exercise show the new total
 
   const detail = `${item.exercise} +${item.amount} ${type.unit} · 今天共 ${result.total} ${type.unit}`;
   if (result.mock) toast.info('模拟记录', `${detail}，未真正写入`);
@@ -249,10 +242,6 @@ $('add-exercise').addEventListener('click', openSheet);
 sheet.querySelectorAll('[data-close]').forEach((node) => node.addEventListener('click', closeSheet));
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !sheet.hidden) closeSheet();
-});
-// "today" resets at midnight: refresh the cards when the app comes back
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') renderers.forEach((r) => r());
 });
 form.addEventListener('submit', onCreate);
 
