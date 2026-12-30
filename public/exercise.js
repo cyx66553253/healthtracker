@@ -18,8 +18,8 @@ const TOTALS_KEY = 'ht:exerciseTotals';
 const SHEET_ANIMATION_MS = 320;
 
 const TYPES = {
-  跑步机: { art: 'art-treadmill', loader: 'treadmill', unit: '分钟', label: '时长', min: 30, step: 5, max: 600, initial: 30 },
-  哑铃弯举: { art: 'art-curl', loader: 'curl', unit: '组', label: '组数', min: 1, step: 1, max: 100, initial: 3 },
+  跑步机: { art: 'art-treadmill', loader: 'treadmill', tag: '有氧运动', unit: '分钟', label: '时长', min: 30, step: 5, max: 600, initial: 30 },
+  哑铃弯举: { art: 'art-curl', loader: 'curl', tag: '重量训练', unit: '组', label: '组数', min: 1, step: 1, max: 100, initial: 3 },
 };
 
 const $ = (id) => document.getElementById(id);
@@ -130,7 +130,7 @@ function createExerciseCard(item, { animate = false } = {}) {
   value.append(valueNum, el('span', '', ` ${type.unit}`));
   const meta = el('p', 'food-card__meta');
   const metaText = el('span');
-  meta.append(el('span', 'food-card__meal food-card__meal--exercise', '运动'), metaText);
+  meta.append(el('span', 'food-card__meal food-card__meal--exercise', type.tag), metaText);
   body.append(name, value, meta);
 
   const row = el('div', 'food-card__servings');
@@ -152,9 +152,7 @@ function createExerciseCard(item, { animate = false } = {}) {
     plus.disabled = item.amount >= type.max;
     const recorded = recordedToday(item.exercise);
     // today's total from this phone → the total after recording this card
-    metaText.textContent = recorded
-      ? `今天 ${recorded} → ${recorded + item.amount} ${type.unit}`
-      : '今天还没记录';
+    metaText.textContent = recorded ? `今天 ${recorded} → ${recorded + item.amount} ${type.unit}` : '';
   };
   const step = (direction) => {
     item.amount = Math.min(type.max, Math.max(type.min, item.amount + direction * type.step));
