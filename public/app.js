@@ -3,7 +3,8 @@ import { toast } from './toast.js';
 
 const MIN_KG = 20;
 const MAX_KG = 300;
-const LAST_KEY = 'ht:lastWeight'; // last saved weight, only used as the stepper's starting point
+const STEP_HUNDREDTHS = 5; // −/+ change the weight by 0.05 kg
+const LAST_KEY = 'ht:lastWeight'; // last saved weight: the field's placeholder and the stepper's starting point
 
 const form = document.getElementById('weight-form');
 const input = document.getElementById('weight');
@@ -35,8 +36,14 @@ function parseWeight(raw) {
   return value;
 }
 
+// In the field: always two decimals so the width stays steady while stepping (68.60 → 68.65).
+function formatField(value) {
+  return Number(value).toFixed(2);
+}
+
+// In messages: no trailing zeros (68.6 kg, 68.65 kg).
 function formatKg(value) {
-  return Number(value).toFixed(1);
+  return String(Number(Number(value).toFixed(2)));
 }
 
 function setStatus(message, kind) {
@@ -51,20 +58,36 @@ function setLoading(loading) {
 
 function loadLast() {
   try {
-    return JSON.parse(localStorage.getItem(LAST_KEY));
+    const last = JSON.parse(localStorage.getItem(LAST_KEY));
+    return Number.isFinite(last?.weightKg) ? last : null;
   } catch {
     return null;
   }
 }
 
+// The gray hint shows the last weight that was saved successfully.
+function renderPlaceholder() {
+  const last = loadLast();
+  input.placeholder = last ? formatField(last.weightKg) : '0.00';
+}
+
 // ---------- stepper buttons ----------
+
+// Move to the next 0.05 kg mark up or down, counting in hundredths to avoid float drift
+// (68.62 → +68.65 / −68.60). An empty field starts from the last saved weight.
+function stepWeight(current, direction) {
+  const hundredths = Math.round(current * 100);
+  const marks = hundredths / STEP_HUNDREDTHS;
+  const nextMark = direction > 0 ? Math.floor(marks) + 1 : Math.ceil(marks) - 1;
+  const next = (nextMark * STEP_HUNDREDTHS) / 100;
+  return Math.min(MAX_KG, Math.max(MIN_KG, next));
+}
 
 document.querySelectorAll('.stepper').forEach((btn) => {
   btn.addEventListener('click', () => {
-    const step = Number(btn.dataset.step);
+    const direction = Math.sign(Number(btn.dataset.step));
     const current = parseWeight(input.value) ?? loadLast()?.weightKg ?? 60;
-    const next = Math.min(MAX_KG, Math.max(MIN_KG, Math.round((current + step) * 10) / 10));
-    input.value = formatKg(next);
+    input.value = formatField(stepWeight(current, direction));
     setStatus('', null);
   });
 });
@@ -117,6 +140,7 @@ form.addEventListener('submit', async (event) => {
       LAST_KEY,
       JSON.stringify({ weightKg: data.weightKg, recordedAt: data.recordedAt }),
     );
+    renderPlaceholder();
     toast.success(
       '记录成功',
       data.mock ? `${formatKg(data.weightKg)} kg · 模拟模式，未写入` : `${formatKg(data.weightKg)} kg`,
@@ -130,6 +154,7 @@ form.addEventListener('submit', async (event) => {
   }
 });
 
+renderPlaceholder();
 
 // ---------- service worker ----------
 

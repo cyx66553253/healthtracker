@@ -53,7 +53,7 @@
       </div>
 
       <div class="weight-input">
-        <button type="button" class="stepper" data-step="-0.1" aria-label="减少 0.1 kg">−</button>
+        <button type="button" class="stepper" data-step="-0.05" aria-label="减少 0.05 kg">−</button>
         <div class="weight-input__field">
           <input
             id="weight"
@@ -62,12 +62,12 @@
             inputmode="decimal"
             autocomplete="off"
             enterkeyhint="done"
-            placeholder="0.0"
+            placeholder="0.00"
             aria-describedby="status"
           />
           <span class="weight-input__unit">kg</span>
         </div>
-        <button type="button" class="stepper" data-step="0.1" aria-label="增加 0.1 kg">+</button>
+        <button type="button" class="stepper" data-step="0.05" aria-label="增加 0.05 kg">+</button>
       </div>
 
       <button type="submit" class="submit" id="submit">
@@ -78,15 +78,9 @@
       <p class="status" id="status" role="status" aria-live="polite"></p>
     </form>
 
-    <section class="card food-panel" aria-labelledby="food-title">
-      <div class="card__head">
-        <span class="card__icon" aria-hidden="true"><svg><use href="#camera" /></svg></span>
-        <h2 class="card__label" id="food-title">今天吃了什么</h2>
-        <span class="food-panel__count" id="food-count" hidden></span>
-      </div>
-      <p class="food-panel__hint">每顿饭先拍照建卡，吃完再确认份数、逐张记录</p>
+    <div class="food-add">
       <button type="button" class="submit" id="add-food">＋ 添加食物</button>
-    </section>
+    </div>
 
     <div class="food-list" id="food-list" aria-live="polite"></div>
   </main>

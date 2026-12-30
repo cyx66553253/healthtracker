@@ -130,7 +130,7 @@ body {
 .weight-input {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .weight-input__field {
@@ -142,7 +142,7 @@ body {
   gap: 6px;
   background: var(--field);
   border-radius: 22px;
-  padding: 14px 16px;
+  padding: 14px 12px;
   border: 2px solid transparent;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
@@ -159,7 +159,7 @@ body {
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 46px;
+  font-size: min(40px, 10.5vw); /* fits two decimals, e.g. 188.88 */
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -180,8 +180,8 @@ body {
 
 .stepper {
   flex: none;
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: 50%;
   background: var(--accent-soft);
@@ -316,44 +316,23 @@ body {
   border: 0;
 }
 
-/* ---------- food panel ---------- */
+/* ---------- add food button ---------- */
 
-.food-panel {
-  margin-top: 18px;
+.food-add {
+  display: flex;
+  justify-content: center;
+  margin-top: 22px;
 }
 
-.food-panel .card__label {
-  margin: 0;
-}
-
-.food-panel .card__icon svg {
-  width: 19px;
-  height: 19px;
-}
-
-.food-panel__count {
-  margin-left: auto;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.food-panel__hint {
-  margin: -6px 0 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-2);
-}
-
-.food-panel .submit {
-  margin-top: 16px;
+.food-add .submit {
+  width: auto;
+  min-width: 200px;
+  margin-top: 0;
+  padding: 0 36px;
 }
 
 .food-list {
-  margin-top: 14px;
+  margin-top: 18px;
 }
 
 /* ---------- food card ---------- */
@@ -382,6 +361,18 @@ body {
   border-radius: 18px;
   object-fit: cover;
   background: var(--field);
+}
+
+.food-card__photo--empty {
+  display: grid;
+  place-items: center;
+}
+
+.food-card__photo--empty svg {
+  width: 30px;
+  height: 30px;
+  fill: var(--accent);
+  opacity: 0.6;
 }
 
 .food-card__body {

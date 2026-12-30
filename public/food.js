@@ -41,7 +41,6 @@ const noteInput = $('food-note');
 const statusEl = $('food-status');
 const submitBtn = $('food-submit');
 const list = $('food-list');
-const countEl = $('food-count');
 const mealInputs = [...form.querySelectorAll('input[name="meal"]')];
 
 const state = {
@@ -83,12 +82,6 @@ function saveFoods() {
 function forgetFood(id) {
   foods = foods.filter((f) => f.id !== id);
   saveFoods();
-  updateCount();
-}
-
-function updateCount() {
-  countEl.hidden = foods.length === 0;
-  countEl.textContent = `${foods.length} 张待记录`;
 }
 
 // ---------- sheet ----------
@@ -275,7 +268,6 @@ async function onSubmit(event) {
     };
     foods.unshift(food);
     saveFoods();
-    updateCount();
     const card = createFoodCard(food, { animate: true });
     list.prepend(card);
     closeSheet();
@@ -317,9 +309,16 @@ function createFoodCard(food, { animate = false } = {}) {
   const card = el('article', animate ? 'food-card is-new' : 'food-card');
   card.addEventListener('animationend', (e) => e.target === card && card.classList.remove('is-new'));
 
-  const photo = el('img', 'food-card__photo');
-  if (food.thumb) photo.src = food.thumb;
-  photo.alt = food.foodType;
+  let photo;
+  if (food.thumb) {
+    photo = el('img', 'food-card__photo');
+    photo.src = food.thumb;
+    photo.alt = food.foodType;
+  } else {
+    // no thumbnail (the photo could not be resized): show a camera icon instead
+    photo = el('div', 'food-card__photo food-card__photo--empty');
+    photo.innerHTML = '<svg aria-hidden="true"><use href="#camera" /></svg>';
+  }
 
   const body = el('div', 'food-card__body');
   const name = el('h3', 'food-card__name', food.foodType);
@@ -445,4 +444,3 @@ $('food-library').addEventListener('change', onPhotoChosen);
 form.addEventListener('submit', onSubmit);
 
 list.append(...foods.map((food) => createFoodCard(food)));
-updateCount();
