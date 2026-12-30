@@ -4,7 +4,7 @@
 
 - **体重**：输入体重（kg，最多两位小数；输入框灰字是上一次成功记录的值，−/+ 每次 0.05 kg），点"记录体重"通过 API 写入健康表格；成功时屏幕中间弹出黑色 toast，失败时在按钮下方显示原因。
 - **添加运动**：体重卡下方和"添加食物"并排的蓝色按钮，目前只是占位，点击没有效果。
-- **添加食物**：每顿饭先拍照建卡（选类别：早餐 / 午餐 / 其他，按时间自动选好、可手动改；可填备注），估算热量后每样食物生成一张食物卡，排在"添加食物"按钮下面等待；吃完后在每张卡上确认份数，再逐张点"记录"。待记录的卡片保存在手机本地（localStorage），关掉 App 也不会丢。保存记录的接口还没有，"记录"目前只播放动画、不会真正保存。
+- **添加食物**：每顿饭先拍照建卡（选类别：早餐 / 午餐 / 其他，按时间自动选好、可手动改；可填备注），估算热量后每样食物生成一张食物卡，排在"添加食物"按钮下面等待；吃完后在每张卡上确认份数，再逐张点"记录"。待记录的卡片保存在手机本地（localStorage），关掉 App 也不会丢。点"记录"会把这张卡的热量加到表格里今天对应类别的格子上，确认写入后卡片飞走。
 
 ## 结构
 
@@ -21,6 +21,7 @@ public/            静态前端（直接由 Vercel 托管）
 api/
   weight.js        Vercel Function：POST /api/weight，转发到体重写入工作流
   food.js          Vercel Function：POST /api/food，转发到食物热量估算工作流
+  food-record.js   Vercel Function：POST /api/food-record，把一张食物卡的热量累加到表格
 scripts/
   dev.mjs          本地开发服务器（模拟 Vercel：静态文件 + /api 路由）
   gen-icons.mjs    生成 PNG 图标（无依赖）
@@ -98,7 +99,23 @@ food_photo=<图片文件>, note=<备注>
 
 食物卡上的份数初始为工作流估算的 `servings`，吃完后可在卡片上按 0.5 调整；热量 = `kcal_per_serving × 份数`，随份数实时更新。待记录的卡片（含 240px 缩略图）存在 `localStorage` 的 `ht:pendingFoods`，记录或删除后移除。
 
-"记录"按钮目前调用 `public/food.js` 里的 `recordFood()`，它只等待动画播放、返回 `saved: false`；有了记录接口后替换这个函数即可。
+### 记录食物卡
+
+前端 → `/api/food-record`：`{ "calories": 270, "category": "午餐" }`（calories = 卡片上显示的总热量，category 为 早餐 / 午餐 / 其他）。
+
+`/api/food-record` → 真实 API：Alpha Intelligence 上的 "记录卡路里" 工作流。
+
+```http
+POST https://ai.insea.io/api/workflows/31972/run
+Authorization: Bearer <FOOD_RECORD_API_TOKEN>
+Content-Type: application/json
+
+{ "calories": 270, "category": "午餐" }
+```
+
+工作流按新加坡日期找到第一个标签页 Record 里今天那一行，把热量**加到**对应列上（早餐 L、午餐 M、其他 N；空白按 0），回读核对后返回 `success`、`old_value`、`new_value`、`message`。`calories: 0` 只预览不写入，可用于安全测试。
+
+因为是累加而不是覆盖，重复请求会重复计入：前端和 Vercel Function 都**不会自动重试**；超时、网络中断、5xx 或流程中断时提示"可能已经记上了，请先看一下表格"，卡片保留，由用户决定是否再点。
 
 ## 环境变量
 
@@ -108,6 +125,8 @@ food_photo=<图片文件>, note=<备注>
 | `WEIGHT_API_URL` | 可选，覆盖默认的体重工作流地址。 |
 | `FOOD_API_TOKEN` | 食物热量工作流的 API key。不设置时 `/api/food` 返回模拟结果。 |
 | `FOOD_API_URL` | 可选，覆盖默认的食物工作流地址。 |
+| `FOOD_RECORD_API_TOKEN` | 记录卡路里工作流的 API key。不设置时 `/api/food-record` 进入模拟模式，不写入。 |
+| `FOOD_RECORD_API_URL` | 可选，覆盖默认的记录工作流地址。 |
 
 本地开发：复制 `.env.example` 为 `.env.local` 并填写。线上：Vercel → Project → Settings → Environment Variables。
 

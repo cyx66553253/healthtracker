@@ -3,9 +3,9 @@
 //      time, changeable) + optional note → /api/food estimate → the food
 //      name shows, then the food gets its own card under the button.
 //   2. Cards wait (and survive app reloads) until the meal is over.
-//   3. On each card, confirm the servings, then "记录" plays a loading +
-//      fly-out animation. Saving the record is not supported yet
-//      (see recordFood below).
+//   3. On each card, confirm the servings, then "记录" adds the card's kcal
+//      to today's total for its category via /api/food-record; the card
+//      shimmers while saving and flies out once the sheet confirms it.
 
 import { toast } from './toast.js';
 
@@ -368,32 +368,41 @@ function createFoodCard(food, { animate = false } = {}) {
   const record = el('button', 'food-card__record');
   record.type = 'button';
   record.append(el('span', 'submit__text', '记录'), el('span', 'spinner'));
-  record.addEventListener('click', () => onRecord(card, food, [record, close, minus, plus]));
+  record.addEventListener('click', () => onRecord(card, food, meal, [record, close, minus, plus]));
 
   card.append(close, photo, body, servingsRow, record);
   return card;
 }
 
-async function onRecord(card, food, controls) {
+async function onRecord(card, food, meal, controls) {
   if (card.classList.contains('is-recording')) return;
+  if (!navigator.onLine) {
+    toast.error('没有网络', '联网后再记录');
+    return;
+  }
+
   const [recordBtn] = controls;
   card.classList.add('is-recording');
   controls.forEach((c) => (c.disabled = true));
   recordBtn.classList.add('is-loading');
 
+  const calories = Math.round(food.kcalPerServing * food.servings);
   let result;
   try {
-    result = await recordFood(food);
+    result = await recordFood({ calories, category: meal });
   } catch (err) {
+    // The request may have reached the sheet before the connection dropped.
     console.error(err);
-    result = { ok: false };
+    result = { ok: false, unknown: true, error: '网络中断了，可能已经记上了，请先看一下表格，再决定要不要重试' };
   }
 
   if (!result.ok) {
     card.classList.remove('is-recording');
     recordBtn.classList.remove('is-loading');
     controls.forEach((c) => (c.disabled = false));
-    toast.error('记录失败', '请再试一次');
+    // The sheet adds rather than overwrites, so an unknown result must not be retried blindly.
+    if (result.unknown) toast.error('没有收到确认', result.error, { duration: 5000 });
+    else toast.error('记录失败', result.error || '请稍后再试', { duration: 3500 });
     return;
   }
 
@@ -402,18 +411,27 @@ async function onRecord(card, food, controls) {
   await sleep(FLY_OUT_MS);
   await collapseCard(card);
   forgetFood(food.id);
-  const kcal = Math.round(food.kcalPerServing * food.servings);
-  if (result.saved) toast.success('记录成功', `${food.foodType} · ${kcal} kcal`);
-  else toast.info('还没保存', '记录功能还没接入');
+  if (result.mock) {
+    toast.info('模拟记录', `${meal} +${calories} kcal，未真正写入`);
+  } else {
+    const total = result.newValue != null ? ` · 共 ${trimNumber(result.newValue)} kcal` : '';
+    toast.success('记录成功', `${meal} +${calories} kcal${total}`);
+  }
 }
 
-// Saving a food record is not supported yet: there is no record API.
-// For now this only waits so the loading animation can play, and reports
-// saved: false. Replace it with a real API call later.
-async function recordFood(food) {
-  void food;
-  await sleep(900);
-  return { ok: true, saved: false };
+// Adds the calories to today's total for the category (早餐 / 午餐 / 其他).
+// Never retried automatically: the sheet adds, so a retry could count twice.
+async function recordFood({ calories, category }) {
+  const res = await fetch('/api/food-record', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ calories, category }),
+  });
+  const data = await res.json().catch(() => null);
+  if (!data) {
+    return { ok: false, unknown: res.status >= 500, error: `记录失败（${res.status}）` };
+  }
+  return data;
 }
 
 async function collapseCard(card) {
