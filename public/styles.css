@@ -1185,6 +1185,29 @@ html[data-user="baby"] .user-switch__thumb {
   cursor: default;
 }
 
+/* Baby's 健身房 card: the kcal can be typed in */
+.mini-stepper__input {
+  width: 64px;
+  height: 36px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.mini-stepper__input:focus {
+  outline: 2px solid #5b9ef2;
+  outline-offset: 0;
+}
+
 .mini-stepper output {
   min-width: 34px;
   font-size: 18px;
@@ -1507,6 +1530,93 @@ html[data-user="baby"] .user-switch__thumb {
   100% {
     opacity: 0;
     transform: translateY(-5px);
+  }
+}
+
+/* Baby's walk: an upright stroll, slower than the run */
+.loader--walk .loader__belt {
+  animation-duration: 0.7s;
+}
+
+.loader__walker {
+  animation: loader-bob 0.42s ease-in-out infinite alternate;
+}
+
+.loader__walk-arm-a,
+.loader__walk-arm-b {
+  transform-origin: 30.9px 12.2px;
+}
+
+.loader__walk-leg-a,
+.loader__walk-leg-b {
+  transform-origin: 30.6px 22.4px;
+}
+
+.loader__walk-arm-a,
+.loader__walk-leg-b {
+  animation: loader-walk-swing 0.84s ease-in-out infinite alternate;
+}
+
+.loader__walk-arm-b,
+.loader__walk-leg-a {
+  animation: loader-walk-swing 0.84s ease-in-out -0.84s infinite alternate-reverse;
+}
+
+@keyframes loader-walk-swing {
+  from {
+    transform: rotate(22deg);
+  }
+  to {
+    transform: rotate(-22deg);
+  }
+}
+
+/* Baby's gym: the flame flickers, sparks drift up */
+.loader__flame {
+  transform-box: view-box;
+  transform-origin: 32px 33px;
+  animation: loader-flame 0.5s ease-in-out infinite alternate;
+}
+
+.loader__flame-core {
+  fill: #fff;
+  opacity: 0.45;
+}
+
+.loader__spark {
+  fill: #fff;
+  opacity: 0;
+  animation: loader-spark 1.2s ease-out infinite;
+}
+
+.loader__spark:nth-of-type(2) {
+  animation-delay: 0.4s;
+}
+
+.loader__spark:nth-of-type(3) {
+  animation-delay: 0.8s;
+}
+
+@keyframes loader-flame {
+  from {
+    transform: scale(0.94, 1) skewX(-3deg);
+  }
+  to {
+    transform: scale(1.04, 1.08) skewX(3deg);
+  }
+}
+
+@keyframes loader-spark {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px);
   }
 }
 

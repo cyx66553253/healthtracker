@@ -1,5 +1,5 @@
 // Who is using the app: Bro (the default; every feature so far is his) or
-// Baby (the same screens; her weight, weight-trend and food workflows are set up so far).
+// Baby (the same screens; everything but 还能吃多少 is set up for her so far).
 //
 // - The choice is kept on the phone (ht:user) and shown by the header switch.
 // - Things kept on the phone are per user: Bro keeps the original keys, so
@@ -14,7 +14,7 @@ const USER_KEY = 'ht:user';
 
 export const USERS = {
   bro: { name: 'Bro', apis: 'all' },
-  baby: { name: 'Baby', apis: ['/api/weight', '/api/weight-trend', '/api/food', '/api/food-record'] },
+  baby: { name: 'Baby', apis: ['/api/weight', '/api/weight-trend', '/api/food', '/api/food-record', '/api/exercise'] },
 };
 
 export const NOT_READY = 'Baby 的接口还没接上，先占个位～';

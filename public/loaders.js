@@ -4,6 +4,8 @@
 //   food      – steam rises from a bowl of rice, chopsticks lift a grain
 //   treadmill – a little runner on a moving treadmill belt
 //   curl      – a figure curling a dumbbell, "+1" on every rep
+//   walk      – Baby strolling (ponytail, little skirt) over a moving path
+//   gym       – a flame burning calories, sparks rising
 
 const ART = {
   food: `
@@ -53,6 +55,33 @@ const ART = {
         <circle class="loader__solid" cx="34.6" cy="24" r="2.5" />
       </g>
       <text class="loader__plus" x="40" y="12">+1</text>
+    </svg>`,
+  // Baby's stroll: an upright walker with a ponytail, the path slides by
+  walk: `
+    <svg class="loader loader--walk" viewBox="0 0 64 40" aria-hidden="true">
+      <path class="loader__belt" d="M6 37.4H58" />
+      <g class="loader__walker">
+        <path class="loader__solid" d="M28.4 3.6c-2.8-1-5.2.2-6 2.6-.6 2 .2 4.2 1.8 5.2.4-2.4 1.6-4.4 3.6-5.6z" />
+        <circle class="loader__solid" cx="31.4" cy="6.4" r="3.4" />
+        <path class="loader__line" d="M31 10 30.6 19.6" />
+        <path class="loader__line loader__limb loader__walk-arm-a" d="M30.9 12.2 30.4 17.4 31.6 20.6" />
+        <path class="loader__line loader__limb loader__walk-arm-b" d="M30.9 12.2 30.4 17.4 31.6 20.6" />
+        <path class="loader__solid" d="M28.2 18.6h5l1.8 5.2h-8.6z" />
+        <path class="loader__line loader__limb loader__walk-leg-a" d="M30.6 22.4 31.2 29.2 30.4 35.4" />
+        <path class="loader__line loader__limb loader__walk-leg-b" d="M30.6 22.4 31.2 29.2 30.4 35.4" />
+      </g>
+    </svg>`,
+  // Baby's gym: a flame burning calories, sparks drifting up
+  gym: `
+    <svg class="loader loader--gym" viewBox="0 0 64 40" aria-hidden="true">
+      <g class="loader__flame">
+        <path class="loader__solid" d="M32 3.4c1.8 5.4 9.4 8.8 9.4 18.2 0 6.6-4.2 11.2-9.4 11.2s-9.4-4.6-9.4-11.2c0-4.6 2.4-7.4 4.4-9.2-.2 3 .8 4.8 2.6 5.8C28.8 13.2 30.4 8 32 3.4z" />
+        <path class="loader__flame-core" d="M32 18.6c1.2 2.8 4.4 4.4 4.4 8.2 0 2.8-2 4.6-4.4 4.6s-4.4-1.8-4.4-4.6c0-2.2 1.2-3.6 2.2-4.4 0 1.4.4 2.4 1.2 2.8.2-2.4.4-4.4 1-6.6z" />
+      </g>
+      <rect class="loader__solid" x="23" y="34.4" width="18" height="2.6" rx="1.3" />
+      <circle class="loader__spark" cx="20" cy="26" r="1.4" />
+      <circle class="loader__spark" cx="44" cy="22" r="1.2" />
+      <circle class="loader__spark" cx="40" cy="30" r="1" />
     </svg>`,
 };
 

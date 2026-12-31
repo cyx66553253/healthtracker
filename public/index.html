@@ -178,9 +178,163 @@
         <stop offset="0" stop-color="#ff9f87" />
         <stop offset="1" stop-color="#ff7f8e" />
       </linearGradient>
+      <!-- Baby's art (line art + cel shading) -->
+      <linearGradient id="g-bb-iris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1510" /><stop offset=".5" stop-color="#6e3422" /><stop offset="1" stop-color="#d98a5c" /></linearGradient>
+      <radialGradient id="g-bb-blush"><stop offset="0" stop-color="#ff8fa3" stop-opacity=".7" /><stop offset="1" stop-color="#ff8fa3" stop-opacity="0" /></radialGradient>
+      <radialGradient id="g-bb-ground"><stop offset="0" stop-color="#3b2f4a" stop-opacity=".22" /><stop offset="1" stop-color="#3b2f4a" stop-opacity="0" /></radialGradient>
+      <linearGradient id="g-bb-chrome" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa1ad" /><stop offset=".35" stop-color="#f4f6f9" /><stop offset=".7" stop-color="#c3c8d0" /><stop offset="1" stop-color="#8a909c" /></linearGradient>
+      <linearGradient id="g-fade-waist" x1="0" y1="0" x2="0" y2="1"><stop offset=".72" stop-color="#fff" /><stop offset="1" stop-color="#000" /></linearGradient>
+      <mask id="m-fade-waist" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="96"><rect width="120" height="96" fill="url(#g-fade-waist)" /></mask>
     </defs>
 
+    <!-- Baby's head: anime line art, cel shaded, 3/4 view facing right, ponytail behind -->
+    <symbol id="bb-head" viewBox="-9 -2 50 44">
+      <g stroke="#4a2a22" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round">
+        <!-- ponytail: one flowing lock from the crown with a curled tip -->
+        <path fill="#8a4c30" d="M13 5.2C6.8 2.4 .2 4.8-3.6 10.4c-3 4.6-3.2 10.6-.8 15.6 1.4 2.8 3.4 4.8 5.8 6-1.2-2.4-1.8-5-1.6-7.8 1 2 2.4 3.6 4.4 4.6-1.2-3.4-1.2-7.2.2-10.8 1.6-4 4.8-7 8.8-8.4z" />
+        <path fill="#68331f" stroke="none" d="M-2.6 12.4c-2 4.6-1.8 9.8.6 14.2-.4-4.2.2-8.4 1.8-12 .8-1.8 1.8-3.4 3-4.8z" />
+        <path fill="none" stroke="#d19468" stroke-width=".8" d="M1.4 10.2C3.8 8.2 7 7.2 10.2 7.4M-.4 15.6c.6-1.6 1.4-3 2.4-4.2" />
+        <!-- scrunchie -->
+        <path fill="#ff7ea3" d="M9.2 4.4c1.8-1 4-.2 4.6 1.6.6 1.8-.2 3.8-1.8 4.6-1.8.8-3.8 0-4.6-1.8-.6-1.6.2-3.6 1.8-4.4z" />
+        <path fill="none" stroke="#ffc2d3" stroke-width=".7" d="M9.6 6.4c.8-.8 2-1 3-.4" />
+        <!-- back hair -->
+        <path fill="#77402a" d="M19.6 2.4C10.8 2.4 5.6 8.6 5.6 16.6c0 5.4 1.6 10.4 4.4 14.4l18.6-.6c2.8-3.8 4.2-8.6 4-13.8C32.4 8.4 27.6 2.4 19.6 2.4z" />
+        <!-- ear -->
+        <path fill="#fbd5c2" d="M9.8 18.4c-1.9-.5-3.2.8-3 2.8.2 1.7 1.3 3.1 3 3.5z" />
+        <!-- face -->
+        <path fill="#ffeae0" d="M8.8 14.4C8.4 21.8 11.4 28.2 17.6 32.6c1.2.9 2.8.9 4 0 4.2-2.8 7-6.8 8.2-11.4.6-2.4.8-4.8.6-7.4z" />
+        <!-- cel shadow cast by the bangs -->
+        <path fill="#f9cdb9" stroke="none" d="M9.2 16.2c3.4 2.8 7.6 3.6 11.6 3 3.6-.6 6.8-2 9.6-4.4l-.2 3.2c-2.8 2.2-6.2 3.4-9.8 3.8-4.4.4-8.6-.8-11.4-2.8z" />
+        <path fill="#f9cdb9" stroke="none" d="M27.4 26.6c-1.6 2.6-3.6 4.6-6 6.2 1.4.1 2.6-.4 3.6-1.2 1.2-1.4 2-3 2.4-5z" />
+        <!-- near eye -->
+        <path fill="#fff" stroke="none" d="M12.2 20.6c1.8-2.4 5.6-2.6 7.4-.4.2 3.6-1.4 6.2-3.8 6.2-2.4 0-3.8-2.8-3.6-5.8z" />
+        <ellipse cx="16.1" cy="22.7" rx="2.85" ry="3.5" fill="url(#g-bb-iris)" stroke="none" />
+        <ellipse cx="16.1" cy="22.3" rx="1.3" ry="1.7" fill="#1e0d0a" stroke="none" />
+        <circle cx="17.2" cy="21" r="1.15" fill="#fff" stroke="none" />
+        <circle cx="15" cy="24.4" r=".55" fill="#fff" stroke="none" />
+        <path fill="#2b1612" stroke="none" d="M11.6 20.4c2.2-3.2 6.6-3.6 8.6-.8l-.6.9c-2-1.9-5.4-1.7-7.4.6l-1.6-.3-1.2-1.4z" />
+        <path fill="none" stroke="#a0584a" stroke-width=".6" d="M13.4 25.6c1.4.8 3.2.9 4.6.2" />
+        <!-- far eye, narrower -->
+        <path fill="#fff" stroke="none" d="M22.6 20.2c1.4-2 4.2-2.2 5.6-.4.2 3.4-1 5.8-2.8 5.8s-3-2.6-2.8-5.4z" />
+        <ellipse cx="25.5" cy="22.4" rx="2.2" ry="3.4" fill="url(#g-bb-iris)" stroke="none" />
+        <ellipse cx="25.6" cy="22" rx="1" ry="1.6" fill="#1e0d0a" stroke="none" />
+        <circle cx="26.3" cy="20.8" r=".95" fill="#fff" stroke="none" />
+        <circle cx="24.8" cy="24.1" r=".45" fill="#fff" stroke="none" />
+        <path fill="#2b1612" stroke="none" d="M22.2 20.2c1.8-2.8 5.4-3 7-.4l1.4-.7-.9 1.5-.5-.1c-1.6-1.8-4.2-1.8-5.8.2z" />
+        <path fill="none" stroke="#a0584a" stroke-width=".55" d="M23.6 25.2c1 .6 2.2.6 3.2 0" />
+        <!-- brows peeking under the bangs -->
+        <path fill="none" stroke="#6b3a28" stroke-width=".7" d="M13.4 17.2c1.6-.8 3.4-.9 5-.4M23.6 16.9c1.2-.6 2.6-.6 3.8-.2" />
+        <!-- blush with little hatch lines, nose, smile -->
+        <ellipse cx="14.4" cy="27.4" rx="2.8" ry="1.5" fill="url(#g-bb-blush)" stroke="none" />
+        <ellipse cx="26.2" cy="27" rx="2" ry="1.3" fill="url(#g-bb-blush)" stroke="none" />
+        <path fill="none" stroke="#f08ea0" stroke-width=".45" d="M13.2 27.8l.8-1.2M14.6 27.8l.8-1.2M25.4 27.4l.7-1.1" />
+        <path fill="none" stroke="#dc9a83" stroke-width=".7" d="M28.4 25.4l.5 1.1-.6.2" />
+        <path fill="#e86f7f" stroke-width=".8" d="M21 28.4c1.2.6 2.6.6 3.8-.2-.2 1.4-1 2.2-2 2.2s-1.6-.8-1.8-2z" />
+        <!-- bangs: pointed strands -->
+        <path fill="#8a4c30" d="M6.8 18.8C5.8 9.4 11.4 3.6 19.6 3.6c8 0 13.4 5.4 13 13.6l-1.4-2.6-.2 4.2c-1.4-1.6-2.2-3.6-2.6-5.8l-.8 5.2c-2-2-3-4.6-3.4-7.2l-1.4 6c-1.6-2.2-2.4-4.8-2.6-7.4l-1.8 6.2c-1.4-2-2-4.4-2-6.8l-2.4 6.2c-.8-1.8-1.2-3.8-1-5.8l-2.6 6.4c-.6-1.4-.8-2.8-.8-4.4z" />
+        <path fill="#68331f" stroke="none" d="M8.8 12.6c-.4 1.6-.4 3.2 0 4.8l1.4-3.4zM28.8 10.4c.4 1.4.6 2.8.4 4.2l-1-1.6z" />
+        <!-- side locks -->
+        <path fill="#8a4c30" d="M7.4 15.6c-1.2 6-.8 12 2 16.8.2-1.4.6-2.6 1.2-3.8.2 1 .6 1.8 1.2 2.6.2-4.4 1-8.6 2.6-12.6z" />
+        <path fill="#8a4c30" d="M31.4 13.6c1.4 4.2 1.4 8.6-.2 12.6-.6-1.2-1-2.4-1.2-3.6l-.8 2.4c-.6-3-1.2-6-2.2-8.6z" />
+        <!-- hair shine (the anime "angel ring") -->
+        <path fill="none" stroke="#e0a77a" stroke-width="1.3" d="M10.6 9.2c2.2-2.2 5-3.2 8-3.2M21.2 6c1.6.2 3 .6 4.4 1.4" />
+      </g>
+    </symbol>
 
+    <symbol id="art-walk-girl" viewBox="0 0 120 96">
+      <!-- 走路: Baby walking to the right in an oversized lavender hoodie,
+           leggings and white sneakers; line art with cel shading -->
+      <ellipse cx="57" cy="88.4" rx="26" ry="3.6" fill="url(#g-bb-ground)" />
+      <g stroke="#4a2a22" stroke-width=".9" stroke-linejoin="round" stroke-linecap="round">
+        <!-- far arm, swinging forward (behind the body) -->
+        <path fill="#a796de" d="M59.8 23.2c2.4-.6 4.2.8 5.4 3.2l2.6 4.8c1.6 1.8 3 3.8 4 6l-3.2 2c-1.4-2-3-3.8-4.6-5.4-1.4-2.2-2.8-4.6-3.8-7.2-.6-1.2-.6-2.4-.4-3.4z" />
+        <path fill="#fbd5c2" d="M68.8 39.2c.8-1.2 2.4-1.4 3.4-.6 1 .8 1.2 2.4.4 3.4-.8 1-2.2 1.2-3.2.6-1-.8-1.4-2.2-.6-3.4z" />
+        <!-- far leg, pushing off behind -->
+        <path fill="#3d385f" d="M50.6 45.2l7.4.6c-.4 4.6-2 9.4-3.6 14.4l-2.6 7.4c-1.6 3.6-3.2 6.8-5.2 9.8l-3.6-2c1.4-3.2 2.6-6.6 3.6-10.2.8-3 1.4-6.2 2.2-9.4.6-3.6 1.2-7.2 1.8-10.6z" />
+        <g transform="rotate(34 44 78)">
+          <path fill="#f3f0f8" d="M39.4 76.6c2.4-1.2 5.2-.8 7.4.6 2.6 1.6 5 2.6 5.4 4.6.2 1.4-.6 2-2 2H40.6c-1.4 0-2.2-1-2-2.4z" />
+          <path fill="#ff8fb0" d="M38.6 82.8h13.6c0 1-.6 1.6-1.6 1.6H40c-.8 0-1.4-.6-1.4-1.6z" />
+        </g>
+        <!-- near leg, stepping forward -->
+        <path fill="#5a5486" d="M55.4 45.4l8.2.4c1.6 4 3.2 8.4 4 13.4.6 3.4.8 7 .8 10.8l.2 9h-4.6c-.4-3.2-.6-6.4-1-9.4-.4-3.4-1.2-6.6-2.4-9.6-1.6-4.6-3.6-9.4-5.2-14.6z" />
+        <path fill="#433e6c" stroke="none" d="M56 46c1.6 5 3.4 9.6 5.2 14.2 1 2.6 1.6 5.4 2 8.2-1.4-2.6-3.2-5.2-4.4-8.2-1.2-4.4-2.2-9-2.8-14.2z" />
+        <path fill="#f9f7fc" d="M63.6 78.2c2.8-1.4 6-1 8.4.6 2.8 1.6 5.6 2.6 6 4.8.2 1.4-.6 2.2-2 2.2H64.8c-1.6 0-2.4-1.2-2-2.6z" />
+        <path fill="#ff8fb0" d="M62.6 84.8h15.4c0 1-.6 1.8-1.8 1.8H64.2c-.8 0-1.6-.8-1.6-1.8z" />
+        <path fill="none" stroke="#c9c0dc" stroke-width=".7" d="M67 80.4l1.6-.8M69.2 81.2l1.6-.8" />
+        <!-- hoodie: oversized, with the hood falling at the back -->
+        <path fill="#c9baf3" d="M48.4 22.8c1.8-2 4.4-2.6 7-2.4 2.8.2 5 1 6.2 3 1.2 3 1.6 7.6 1.8 12.6.2 3.6 0 6.6-.6 9.2-4.6 1.4-10.4 1.4-14.8.2-.8-4-1-9-.8-14 .2-3.6.4-6.6 1.2-8.6z" />
+        <path fill="#a796de" stroke="none" d="M48.4 22.8c-.8 3.2-1.2 8.2-1.2 13.2 0 4 .4 7 .8 9.4l3 .4c-.8-5.8-1-12.4-.2-19.4z" />
+        <path fill="#a796de" d="M48.4 22.8c-1.6-2.6.2-5 3-4.6 1.4.2 2.6 1 3.4 2.4-2.6 0-4.8.6-6.4 2.2z" />
+        <path fill="#a796de" d="M48 43.2c4.6 1.4 10.4 1.4 15 0v2c-4.6 1.4-10.4 1.4-15 .2z" />
+        <path fill="none" d="M51 21.4c1 2.2 3.2 3.4 5.6 3.2 2-.2 3.4-1.4 4-3" />
+        <path fill="none" stroke="#f4f0ff" stroke-width=".7" d="M56.6 24.6l.4 18.8" />
+        <path fill="none" d="M54.2 24.4l-.6 4.2M58.8 24.2l.4 4.4" />
+        <path fill="none" stroke="#8f7dd0" stroke-width=".7" d="M51.4 36.4c3 1.2 7 1.2 10-.2" />
+        <!-- neck and head -->
+        <path fill="#f9cdb9" d="M53.4 17.6l4.6-.2.4 3.6c-1.6 1.2-3.6 1.2-5 .2z" />
+      </g>
+      <use href="#bb-head" x="41.4" y="-1.4" width="25.4" height="22.4" />
+      <g stroke="#4a2a22" stroke-width=".9" stroke-linejoin="round" stroke-linecap="round">
+        <!-- near arm, swinging back -->
+        <path fill="#c9baf3" d="M48 22.4c2.8-.6 4.6 1.2 4.4 3.8l-1.6 6.4c-1 3-2.4 5.8-4.2 8.2l-3.6-1.6c1.4-2.4 2.6-5 3.4-7.8l.4-5.4c.2-1.4.6-2.8 1.2-3.6z" />
+        <path fill="#a796de" stroke="none" d="M50.6 27.4c-.4 2.2-1 4.4-1.8 6.4-.8 2.2-2 4.2-3.4 6l1 .4c1.6-2.2 2.8-4.6 3.6-7.2z" />
+        <path fill="#ffe3d6" d="M43 40.4c.8-1.2 2.4-1.4 3.4-.6 1 .8 1.2 2.4.4 3.4-.8 1-2.2 1.2-3.2.6-1-.8-1.4-2.2-.6-3.4z" />
+      </g>
+      <!-- motion lines -->
+      <path d="M25 33h7M21 40h9M25 47h6" stroke="#c4b4d8" stroke-width="1.6" stroke-linecap="round" />
+    </symbol>
+
+    <symbol id="art-gym-girl" viewBox="0 0 120 96">
+      <!-- 健身房: Baby from the waist up, 3/4 view facing right, hammer-gripping
+           a pair of pink hex dumbbells at her shoulders; line art with cel shading -->
+      <g mask="url(#m-fade-waist)">
+      <g stroke="#4a2a22" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+        <!-- far arm (shadow side): upper arm down to the elbow, forearm up to the dumbbell -->
+        <path fill="#f6c6b0" d="M67.6 43c3.4.2 6 2.4 7.4 5.6l3.4 7.4c-1.8 1.6-3.8 2.2-5.8 1.6-1-3.6-2.4-6.8-3.8-9.6-.8-1.6-1.2-3.2-1.2-5z" />
+        <path fill="#f6c6b0" d="M72.8 57.4c2.2-4.4 3.6-9.2 4-14.2l4.8.2c-.2 5.6-1.6 10.8-4.2 15.6-1.4.4-3 0-4.6-1.6z" />
+        <!-- far dumbbell -->
+        <g transform="rotate(6 79.4 38.6)">
+          <rect x="77.8" y="29.4" width="3.2" height="19" rx="1.2" fill="url(#g-bb-chrome)" stroke-width=".8" />
+          <path fill="#f2789c" d="M74.6 25.4l1.4-1.8h6.6l1.4 1.8v3.6l-1.4 1.8H76l-1.4-1.8z" />
+          <path fill="#f2789c" d="M74.6 48.8l1.4-1.8h6.6l1.4 1.8v3.6l-1.4 1.8H76l-1.4-1.8z" />
+          <path fill="#d4537c" stroke="none" d="M81.2 23.6h1.4l1.4 1.8v3.6l-1.4 1.8h-1.4zM81.2 47h1.4l1.4 1.8v3.6l-1.4 1.8h-1.4z" />
+          <path fill="none" stroke="#ffd0dd" stroke-width=".8" d="M76.4 25.2v4M76.4 48.6v4" />
+        </g>
+        <path fill="#f6c6b0" d="M76.8 38.4c1.2-1.6 3.6-1.8 5-.4 1.2 1.2 1.2 3.4 0 4.6-1.4 1.2-3.6 1.2-4.8-.2-1-1-1.2-2.8-.2-4z" />
+        <!-- torso in a racerback sports top -->
+        <path fill="#ff9dba" d="M43 44.4c1.6-3.2 5.2-4.6 9.6-4.8h7.6c4.6.2 8 1.6 9.6 4.8.8 5.4 1 11 .4 16.6-.6 4-1.4 7.4-1.2 10.8.2 8 1.2 16.2 1.6 24.2H43.8c.4-8 1.4-16.2 1.6-24.2.2-3.4-.6-6.8-1.4-10.8-.8-5.6-1.2-11.2-1-16.6z" />
+        <path fill="#ef7499" stroke="none" d="M43 44.4c-.2 5.4.2 11 1 16.6.8 4 1.6 7.4 1.4 10.8-.2 8-1.2 16.2-1.6 24.2h4.4c-.4-8-.8-16-.6-24-.2-4-1-7.6-1.4-11-.6-6 0-11.8 1.2-17.4-2.6-.2-4.6.2-4.4.8z" />
+        <path fill="#ffe5ee" stroke="none" d="M64.6 42.2c2.4 1 4 2.8 4.6 5.4l.4 9.6c-1-3.4-2.4-6.6-4.4-9.8z" />
+        <!-- neckline and a band under the chest -->
+        <path fill="#f9cdb9" d="M52.6 39.6c1.2 3.6 2.6 5.2 4.6 5.2s3.4-1.6 4.6-5.2z" />
+        <path fill="#e4618a" d="M44 64.4c8.2 1.8 17.6 1.8 25.8-.2l-.2 4c-8.4 1.8-17.4 1.8-25.4.2z" />
+        <path fill="#fff" stroke="none" d="M57.2 52.4c-1.8-1.8-4.4-.2-3 1.8l3 2.8 3-2.8c1.4-2-1.2-3.6-3-1.8z" opacity=".92" />
+        <!-- neck -->
+        <path fill="#f9cdb9" d="M54 33.2l6.4-.2.4 6.6c-2.4 1.8-5 1.8-7.4 0z" />
+      </g>
+      <use href="#bb-head" x="30.6" y="2" width="44.6" height="39.2" />
+      <g stroke="#4a2a22" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+        <!-- near arm: one bent shape, shoulder → elbow → wrist -->
+        <path fill="#ffe6da" d="M42 43.2c-3 1.6-5 4.6-6 8.2l-2.2 6.4c-1.2-5.4-1-10.6.6-15.8l4.8 1.2c.8.2 1.8 0 2.8 0z" />
+        <path fill="#ffe6da" d="M42.8 43.4c-1.2 4-3 8-5.4 12-1 1.8-2.2 3-3.6 2.4-1.6-.6-2-2.4-1.6-4.8.6-4 1.2-8 1.8-11.6l4.8 1c1.4.4 2.8.6 4 1z" />
+        <path fill="#f9cdb9" stroke="none" d="M34.4 53.6c.6 1.6 1.6 2.8 3 3.4-1 1-2 1.4-3 .8-.8-.6-1-2.2 0-4.2z" />
+        <!-- near dumbbell -->
+        <g transform="rotate(-6 37 39)">
+          <rect x="35.2" y="28.4" width="3.6" height="21" rx="1.3" fill="url(#g-bb-chrome)" stroke-width=".8" />
+          <path fill="#f57fa2" d="M31.6 24.4l1.6-2h7.6l1.6 2v4.2l-1.6 2h-7.6l-1.6-2z" />
+          <path fill="#f57fa2" d="M31.6 51l1.6-2h7.6l1.6 2v4.2l-1.6 2h-7.6l-1.6-2z" />
+          <path fill="#d4537c" stroke="none" d="M39.2 22.4h1.6l1.6 2v4.2l-1.6 2h-1.6zM39.2 49h1.6l1.6 2v4.2l-1.6 2h-1.6z" />
+          <path fill="none" stroke="#ffd0dd" stroke-width=".9" d="M33.6 24.2v4.6M33.6 50.8v4.6" />
+        </g>
+        <!-- near hand wrapped around the handle -->
+        <path fill="#ffe6da" d="M33.4 37.4c.6-1.8 2.4-2.8 4.4-2.4 1.8.4 3 2 2.8 3.8l-.4 3.4c-.2 1.8-1.8 3-3.6 2.8h-.6c-1.8-.2-3-1.8-2.8-3.6z" />
+        <path fill="none" stroke-width=".6" d="M34.4 38.6l5 .6M34.2 40.8l5 .6" />
+      </g>
+      </g>
+      <!-- a little sparkle of effort -->
+      <path d="M90 22l1.1 2.6 2.6 1.1-2.6 1.1L90 29.4l-1.1-2.6-2.6-1.1 2.6-1.1z" fill="#ffc94d" />
+      <path d="M22 28l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z" fill="#ff9ab4" />
+    </symbol>
 
     <symbol id="art-treadmill" viewBox="0 0 120 96">
       <!-- incline treadmill: the deck rises ~13° toward the front -->
@@ -519,20 +673,8 @@
       </header>
 
       <span class="field-label" id="exercise-type-label">运动类型</span>
-      <div class="exercise-types" role="radiogroup" aria-labelledby="exercise-type-label">
-        <label class="exercise-type">
-          <input class="visually-hidden" type="radio" name="exercise" value="跑步机" checked />
-          <span class="exercise-type__art"><svg viewBox="0 0 120 96" aria-hidden="true"><use href="#art-treadmill" /></svg></span>
-          <span class="exercise-type__name">跑步机</span>
-          <span class="exercise-type__hint">爬坡跑 · 10 分钟起</span>
-        </label>
-        <label class="exercise-type">
-          <input class="visually-hidden" type="radio" name="exercise" value="哑铃弯举" />
-          <span class="exercise-type__art"><svg viewBox="0 0 120 96" aria-hidden="true"><use href="#art-curl" /></svg></span>
-          <span class="exercise-type__name">哑铃弯举</span>
-          <span class="exercise-type__hint">3 组起</span>
-        </label>
-      </div>
+      <!-- filled by exercise.js with the current user's exercises -->
+      <div class="exercise-types" id="exercise-types" role="radiogroup" aria-labelledby="exercise-type-label"></div>
 
       <button type="submit" class="submit exercise-submit">记录运动</button>
     </form>
