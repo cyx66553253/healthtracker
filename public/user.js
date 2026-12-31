@@ -13,8 +13,8 @@
 const USER_KEY = 'ht:user';
 
 export const USERS = {
-  bro: { name: 'Bro', apis: 'all', hello: '' },
-  baby: { name: 'Baby', apis: ['/api/weight'], hello: '记录体重已接好，其他功能还在准备中' },
+  bro: { name: 'Bro', apis: 'all' },
+  baby: { name: 'Baby', apis: ['/api/weight'] },
 };
 
 export const NOT_READY = 'Baby 的接口还没接上，先占个位～';

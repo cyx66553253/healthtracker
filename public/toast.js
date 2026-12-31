@@ -4,6 +4,7 @@
 //   toast.success('记录成功', '70.5 kg');   // pink badge, drawn check, sparkles
 //   toast.error('保存失败', '网络错误');     // red badge, drawn cross, shake
 //   toast.info('还没保存', '记录功能还没接入'); // neutral badge
+//   showToast({ type: 'user', title, message, badge }); // a caller-built badge
 //
 // Each call replaces the toast on screen. It never blocks taps.
 // Styles live in toast.css.
@@ -33,15 +34,17 @@ function ensureRoot() {
   return root;
 }
 
-export function showToast({ type = 'info', title = '', message = '', duration = DEFAULT_DURATION } = {}) {
+export function showToast({ type = 'info', title = '', message = '', duration = DEFAULT_DURATION, badge: custom = null } = {}) {
   const el = ensureRoot();
-  const kind = MARKS[type] ? type : 'info';
+  const kind = custom ? type : MARKS[type] ? type : 'info';
   clearTimeout(hideTimer);
   clearTimeout(leaveTimer);
 
-  const badge = document.createElement('div');
-  badge.className = 'toast__badge';
-  badge.innerHTML = `<svg viewBox="0 0 52 52" aria-hidden="true">${MARKS[kind]}</svg>`;
+  const badge = custom ?? document.createElement('div');
+  if (!custom) {
+    badge.className = 'toast__badge';
+    badge.innerHTML = `<svg viewBox="0 0 52 52" aria-hidden="true">${MARKS[kind]}</svg>`;
+  }
   if (kind === 'success') {
     for (let i = 0; i < SPARKS; i += 1) {
       const spark = document.createElement('span');
