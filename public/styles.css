@@ -1980,12 +1980,13 @@ body {
   transition: none;
 }
 
-/* dashed least-squares trend, recessive next to the real line */
+/* dotted least-squares trend, recessive next to the real line
+   (near-zero dashes with round caps draw as a string of little dots) */
 .trend-fit {
   fill: none;
-  stroke: var(--text-2);
-  stroke-width: 1.5;
-  stroke-dasharray: 5 4;
+  stroke: #cbb7b0;
+  stroke-width: 2;
+  stroke-dasharray: 0.01 4.5;
   stroke-linecap: round;
   transition: opacity 0.5s ease 0.6s;
 }
