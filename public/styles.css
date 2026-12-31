@@ -1665,9 +1665,11 @@ html[data-user="baby"] .user-switch__thumb {
   height: 100%;
 }
 
-/* Baby's cats are pictures: keep the whole cat in the frame */
+/* Baby's cats are pictures: keep the whole cat in the frame, 5% clear of its edges */
 .exercise-type__art img,
 .food-card__photo--art img {
+  box-sizing: border-box;
+  padding: 5%;
   object-fit: contain;
   -webkit-user-drag: none;
 }

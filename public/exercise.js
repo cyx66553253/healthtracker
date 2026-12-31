@@ -31,7 +31,7 @@ const TYPES_BY_USER = {
     哑铃弯举: { art: 'art-curl', loader: 'curl', tag: '重量训练', hint: '3 组起', kcalPerUnit: 4.5, unit: '组', unitNote: '（每组双手12次）', label: '组数', min: 3, step: 3, max: 60, initial: 6 },
   },
   baby: {
-    健身房: { img: '/art/gym-cat.webp', loader: 'gym', tag: '综合训练', hint: '综合训练', unit: 'kcal', label: '消耗', min: 10, step: 10, max: 2000, initial: 200, editable: true, adds: true },
+    健身房: { img: '/art/gym-cat.webp', loader: 'gym', tag: '综合训练', hint: '综合训练', unit: 'kcal', label: '消耗', min: 10, step: 50, max: 2000, initial: 300, editable: true, adds: true },
     走路: { img: '/art/walk-cat.webp', loader: 'walk', tag: '慢走', hint: '10 分钟起', kcalFor: (minutes) => (minutes / 5) * WALK_KCAL_PER_5_MIN, unit: '分钟', label: '时长', min: 10, step: 5, max: 240, initial: 30, adds: true },
   },
 };
