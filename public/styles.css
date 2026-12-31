@@ -1211,7 +1211,7 @@ html[data-user="baby"] .user-switch__thumb {
 
 .segmented {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(var(--n, 3), 1fr);
   gap: 4px;
   margin-bottom: 16px;
   padding: 4px;
@@ -1261,17 +1261,22 @@ html[data-user="baby"] .user-switch__thumb {
   vertical-align: 1px;
 }
 
-.food-card__meal--0 {
+.food-card__meal--breakfast {
   background: #fff1d6;
   color: #d98a1c;
 }
 
-.food-card__meal--1 {
+.food-card__meal--lunch {
   background: var(--success-bg);
   color: var(--success);
 }
 
-.food-card__meal--2 {
+.food-card__meal--dinner {
+  background: #e3edff;
+  color: #3d6cc0;
+}
+
+.food-card__meal--extra {
   background: #efeafc;
   color: #8a6fd1;
 }

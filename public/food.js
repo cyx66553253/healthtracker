@@ -1,5 +1,6 @@
 // Food cards for a meal:
-//   1. "添加食物" → photo + meal category (早餐/午餐/其他, preset from the
+//   1. "添加食物" → photo + meal category (Bro: 早餐/午餐/其他, Baby:
+//      早餐/午餐/晚餐/零食, preset from the
 //      time, changeable) + optional note → /api/food estimate → the food
 //      name shows, then the food gets its own card under the button.
 //   2. Cards wait (and survive app reloads) until the meal is over.
@@ -10,7 +11,7 @@
 import { toast } from './toast.js';
 import { FLY_OUT_MS, sleep, trimNumber, newId, el, insertCard, collapseCard, enqueueWrite } from './cards.js';
 import { createLoader } from './loaders.js';
-import { api, userKey } from './user.js';
+import { api, currentUser, userKey } from './user.js';
 
 const MAX_SIDE = 1280; // uploaded photo, ~200–400 KB
 const THUMB_SIDE = 240; // card thumbnail kept in localStorage, ~15–25 KB
@@ -22,13 +23,23 @@ const SERVINGS_MAX = 20;
 const STORE_KEY = 'ht:pendingFoods';
 const RESULT_PAUSE_MS = 1100; // how long the recognised food name shows before the card appears
 const SHEET_ANIMATION_MS = 320;
-const MEALS = ['早餐', '午餐', '其他'];
+// Each user's record workflow has its own meal columns.
+const MEALS_BY_USER = {
+  bro: ['早餐', '午餐', '其他'], // first tab: L / M / N
+  baby: ['早餐', '午餐', '晚餐', '零食'], // "Baby" tab: J / K / L / M
+};
+const meals = () => MEALS_BY_USER[currentUser()];
+// tag colours by meal, the same for both users
+const MEAL_TONE = { 早餐: 'breakfast', 午餐: 'lunch', 晚餐: 'dinner', 零食: 'extra', 其他: 'extra' };
 
-// Default meal category by local time: 6:00–10:59 早餐, 11:00–14:59 午餐, otherwise 其他.
-export function mealForTime(date = new Date()) {
+// Default meal category by local time.
+//   Bro:  6:00–10:59 早餐, 11:00–14:59 午餐, otherwise 其他.
+//   Baby: 6:00–10:59 早餐, 11:00–14:59 午餐, 17:00–20:59 晚餐, otherwise 零食.
+export function mealForTime(date = new Date(), user = currentUser()) {
   const hour = date.getHours();
   if (hour >= 6 && hour < 11) return '早餐';
   if (hour >= 11 && hour < 15) return '午餐';
+  if (user === 'baby') return hour >= 17 && hour < 21 ? '晚餐' : '零食';
   return '其他';
 }
 
@@ -42,7 +53,25 @@ const noteInput = $('food-note');
 const statusEl = $('food-status');
 const submitBtn = $('food-submit');
 const list = $('food-list');
-const mealInputs = [...form.querySelectorAll('input[name="meal"]')];
+const mealBox = $('meal-options');
+const mealInputs = () => [...mealBox.querySelectorAll('input[name="meal"]')];
+
+// the meal buttons for whoever is using the app
+function renderMeals() {
+  const options = meals();
+  mealBox.style.setProperty('--n', options.length);
+  mealBox.replaceChildren(
+    ...options.map((meal) => {
+      const label = el('label', 'segmented__option');
+      const input = el('input', 'visually-hidden');
+      input.type = 'radio';
+      input.name = 'meal';
+      input.value = meal;
+      label.append(input, el('span', '', meal));
+      return label;
+    }),
+  );
+}
 
 const state = {
   photo: null, // resized JPEG Blob for upload
@@ -102,6 +131,7 @@ function closeSheet() {
 
 function resetSheet() {
   releasePhoto();
+  renderMeals();
   setBusy(false);
   setMeal(mealForTime());
   noteInput.value = '';
@@ -125,15 +155,15 @@ function setBusy(busy) {
   submitBtn.classList.toggle('is-loading', busy);
   submitBtn.disabled = busy || !state.photo;
   noteInput.disabled = busy;
-  mealInputs.forEach((input) => (input.disabled = busy));
+  mealInputs().forEach((input) => (input.disabled = busy));
 }
 
 function setMeal(meal) {
-  mealInputs.forEach((input) => (input.checked = input.value === meal));
+  mealInputs().forEach((input) => (input.checked = input.value === meal));
 }
 
 function selectedMeal() {
-  return mealInputs.find((input) => input.checked)?.value ?? mealForTime();
+  return mealInputs().find((input) => input.checked)?.value ?? mealForTime();
 }
 
 function setStatus(message, kind) {
@@ -312,10 +342,10 @@ function createFoodCard(food, { animate = false } = {}) {
   const kcalValue = el('strong');
   kcal.append(kcalValue, el('span', '', ' kcal'));
   // cards saved before categories existed get one from the time they were added
-  const meal = MEALS.includes(food.meal) ? food.meal : mealForTime(new Date(food.createdAt));
+  const meal = meals().includes(food.meal) ? food.meal : mealForTime(new Date(food.createdAt));
   const meta = el('p', 'food-card__meta');
   meta.append(
-    el('span', `food-card__meal food-card__meal--${MEALS.indexOf(meal)}`, meal),
+    el('span', `food-card__meal food-card__meal--${MEAL_TONE[meal]}`, meal),
     `每份 ${trimNumber(food.kcalPerServing)} kcal`,
   );
   body.append(name, kcal, meta);
@@ -403,7 +433,7 @@ async function onRecord(card, food, meal, controls) {
   await sleep(FLY_OUT_MS);
   await collapseCard(card);
   forgetFood(food.id);
-  // "其他" is the sheet's extra-intake column, so the toast calls it 额外摄入.
+  // Bro's "其他" is the sheet's extra-intake column, so the toast calls it 额外摄入.
   const label = meal === '其他' ? '额外摄入' : meal;
   if (result.mock) {
     toast.info('模拟记录', `${label} +${calories} kcal，未真正写入`);
@@ -413,7 +443,7 @@ async function onRecord(card, food, meal, controls) {
   }
 }
 
-// Adds the calories to today's total for the category (早餐 / 午餐 / 其他).
+// Adds the calories to today's total for the category (the current user's meals).
 // Never retried automatically: the sheet adds, so a retry could count twice.
 async function recordFood({ calories, category }) {
   const res = await api('/api/food-record', {
