@@ -41,6 +41,10 @@
       <path d="M2.8 11.8h18.4c0 4-3.3 7.2-7.3 7.2h-3.8c-4 0-7.3-3.2-7.3-7.2z" />
       <rect x="8.8" y="19.6" width="6.4" height="1.8" rx=".9" />
     </symbol>
+    <symbol id="trend-icon" viewBox="0 0 24 24">
+      <path d="M3.5 17.5 9 12l3.6 3L20 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="20" cy="7.5" r="2.2" fill="currentColor" />
+    </symbol>
     <symbol id="dumbbell" viewBox="0 0 24 24">
       <!-- dumbbell, tilted: bar, two inner plates, two outer plates -->
       <g transform="rotate(-35 12 12)">
@@ -239,6 +243,9 @@
       <div class="card__head">
         <span class="card__icon" aria-hidden="true"><svg><use href="#paw" /></svg></span>
         <label class="card__label" for="weight">今天的体重</label>
+        <button type="button" class="trend-btn" id="trend-btn" aria-label="查看体重趋势">
+          <svg aria-hidden="true"><use href="#trend-icon" /></svg>趋势
+        </button>
       </div>
 
       <div class="weight-input">
@@ -324,6 +331,59 @@
         <span class="spinner" aria-hidden="true"></span>
       </button>
     </form>
+  </div>
+
+  <!-- weight trend sheet: cached data first, refreshed quietly in the background -->
+  <div class="sheet" id="trend-sheet" hidden>
+    <div class="sheet__backdrop" data-close></div>
+    <div class="sheet__panel trend-panel" role="dialog" aria-modal="true" aria-labelledby="trend-title">
+      <div class="sheet__grabber" aria-hidden="true"></div>
+      <header class="sheet__head">
+        <h2 class="sheet__title" id="trend-title">体重趋势</h2>
+        <span class="trend-sync" id="trend-sync" role="status" aria-live="polite" hidden></span>
+        <button type="button" class="sheet__close" data-close aria-label="关闭">×</button>
+      </header>
+
+      <!-- first load (no cache): a wavy line draws itself while paw prints step along it -->
+      <div class="trend-loading" id="trend-loading">
+        <svg class="trend-loading__art" viewBox="0 0 220 80" aria-hidden="true">
+          <path d="M8 70h204" stroke="#f3e6e1" stroke-width="1" />
+          <path class="trend-loading__line" pathLength="1" d="M10 58c24-18 42 4 68-12s44-22 68-8 42-8 64-20" fill="none" stroke="#e8506a" stroke-width="3" stroke-linecap="round" />
+          <use class="trend-loading__paw" href="#paw" x="40" y="36" width="16" height="16" />
+          <use class="trend-loading__paw" href="#paw" x="104" y="16" width="16" height="16" />
+          <use class="trend-loading__paw" href="#paw" x="168" y="16" width="16" height="16" />
+        </svg>
+        <p class="trend-loading__text">翻翻体重本<span class="gap-dots" aria-hidden="true"></span></p>
+      </div>
+
+      <div class="trend-body" id="trend-body" hidden>
+        <div class="trend-hero">
+          <p class="trend-hero__value"><strong id="trend-latest">0</strong><span> kg</span></p>
+          <p class="trend-hero__delta" id="trend-delta"></p>
+        </div>
+
+        <div class="segmented trend-range" role="radiogroup" aria-label="时间范围">
+          <label class="segmented__option"><input class="visually-hidden" type="radio" name="trend-range" value="7" /><span>7 天</span></label>
+          <label class="segmented__option"><input class="visually-hidden" type="radio" name="trend-range" value="30" checked /><span>30 天</span></label>
+          <label class="segmented__option"><input class="visually-hidden" type="radio" name="trend-range" value="all" /><span>全部</span></label>
+        </div>
+
+        <div class="trend-chart" id="trend-chart">
+          <div class="trend-tip" id="trend-tip" hidden></div>
+        </div>
+        <p class="trend-stats" id="trend-stats"></p>
+
+        <details class="trend-table">
+          <summary>每天的记录</summary>
+          <ol class="trend-list" id="trend-list"></ol>
+        </details>
+      </div>
+
+      <div class="gap-error" id="trend-error" hidden>
+        <p class="gap-error__text" id="trend-error-text"></p>
+        <button type="button" class="submit" id="trend-retry">再试一次</button>
+      </div>
+    </div>
   </div>
 
   <!-- "还能吃多少？" sheet: today's calorie gap, now and with a workout -->

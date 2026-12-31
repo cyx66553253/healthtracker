@@ -16,6 +16,9 @@
     },
     "api/calorie-gap.js": {
       "maxDuration": 30
+    },
+    "api/weight-trend.js": {
+      "maxDuration": 30
     }
   },
   "headers": [

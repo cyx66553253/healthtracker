@@ -1,6 +1,7 @@
 import './food.js';
 import './exercise.js';
 import './gap.js';
+import { rememberWeight } from './trend.js';
 import { toast } from './toast.js';
 
 const MIN_KG = 20;
@@ -146,6 +147,9 @@ form.addEventListener('submit', async (event) => {
       JSON.stringify({ weightKg: data.weightKg, recordedAt: data.recordedAt }),
     );
     renderPlaceholder();
+    // the trend chart's cache gets today's weight right away
+    const d = new Date();
+    rememberWeight(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, data.weightKg);
     toast.success(
       '记录成功',
       data.mock ? `${formatKg(data.weightKg)} kg · 模拟模式，未写入` : `${formatKg(data.weightKg)} kg`,
