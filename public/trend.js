@@ -171,13 +171,9 @@ function draw(animate) {
         ? `比${ago}重了 ${kg(delta)} kg`
         : `和${ago}一样`;
 
-  const weights = rows.map((r) => r.weightKg);
-  const min = Math.min(...weights);
-  const max = Math.max(...weights);
-  $('trend-stats').textContent = `最低 ${kg(min)} kg · 最高 ${kg(max)} kg · ${rows.length} 天`;
+  $('trend-stats').textContent = `起始 ${kg(first.weightKg)} kg · 现在 ${kg(last.weightKg)} kg`;
 
   drawChart(rows, animate);
-  fillList(rows);
 }
 
 function niceStep(span) {
@@ -236,6 +232,10 @@ function drawChart(rows, animate) {
   const H = 220;
   const P = { l: 40, r: 18, t: 40, b: 28 };
   const plotW = W - P.l - P.r;
+  // the line itself sits inset from the grid, so it neither starts on the y axis nor ends on the edge
+  const IN = { l: 22, r: 26 };
+  const dataL = P.l + IN.l;
+  const dataW = plotW - IN.l - IN.r;
   const plotH = H - P.t - P.b;
 
   // y: a padded, rounded range (weight is not drawn from zero: a 1 kg trend would be a flat line)
@@ -253,7 +253,7 @@ function drawChart(rows, animate) {
   // x: by date, so a skipped day leaves a gap
   const t0 = Date.parse(rows[0].date);
   const t1 = Date.parse(rows[rows.length - 1].date);
-  const x = (iso) => (t1 === t0 ? P.l + plotW / 2 : P.l + ((Date.parse(iso) - t0) / (t1 - t0)) * plotW);
+  const x = (iso) => (t1 === t0 ? dataL + dataW / 2 : dataL + ((Date.parse(iso) - t0) / (t1 - t0)) * dataW);
   const pts = rows.map((r) => [x(r.date), y(r.weightKg)]);
 
   const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: 'trend-svg', role: 'img', tabindex: 0,
@@ -274,9 +274,8 @@ function drawChart(rows, animate) {
   // x labels: first, last and up to two in between
   const n = rows.length;
   const picks = n <= 2 ? [...new Set([0, n - 1])] : [...new Set([0, Math.round((n - 1) / 3), Math.round(((n - 1) * 2) / 3), n - 1])];
-  picks.forEach((i, k) => {
-    const anchor = k === 0 ? 'start' : i === n - 1 ? 'end' : 'middle';
-    svgEl('text', { x: pts[i][0], y: H - 8, class: 'trend-axis', 'text-anchor': n === 1 ? 'middle' : anchor }, svg).textContent = md(rows[i].date);
+  picks.forEach((i) => {
+    svgEl('text', { x: pts[i][0], y: H - 8, class: 'trend-axis', 'text-anchor': 'middle' }, svg).textContent = md(rows[i].date);
   });
 
   // area wash and the line
@@ -392,27 +391,6 @@ function showTip(rows, i, px, py, W) {
 
 function hideTip() {
   tip.hidden = true;
-}
-
-function fillList(rows) {
-  const list = $('trend-list');
-  list.replaceChildren();
-  [...rows].reverse().forEach((r, k, arr) => {
-    const prev = arr[k + 1];
-    const li = document.createElement('li');
-    const date = document.createElement('span');
-    date.textContent = longDate(r.date);
-    const value = document.createElement('strong');
-    value.textContent = `${kg(r.weightKg)} kg`;
-    const change = document.createElement('span');
-    change.className = 'trend-list__change';
-    if (prev) {
-      const d = Math.round((r.weightKg - prev.weightKg) * 100) / 100;
-      change.textContent = d === 0 ? '±0' : `${d > 0 ? '+' : '−'}${kg(Math.abs(d))}`;
-    }
-    li.append(date, value, change);
-    list.append(li);
-  });
 }
 
 // ---------- wiring ----------
