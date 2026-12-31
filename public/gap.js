@@ -127,8 +127,9 @@ async function load() {
 }
 
 function render({ deficit, withExercise, mock }) {
-  const now = Math.max(0, Math.round(deficit));
-  const move = Math.max(0, Math.round(withExercise));
+  // whole kcal only, for both users (the server rounds too)
+  const now = Math.max(0, Math.round(Number(deficit) || 0));
+  const move = Math.max(0, Math.round(Number(withExercise) || 0));
   const extra = Math.max(0, move - now);
 
   show('result');
