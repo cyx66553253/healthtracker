@@ -3,6 +3,8 @@
 //      早餐/午餐/晚餐/零食, preset from the
 //      time, changeable) + optional note → /api/food estimate → the food
 //      name shows, then the food gets its own card under the button.
+//      "我忘了拍照" instead: type the meal's kcal (the category is still
+//      preset, no note) and it gets the same kind of card, with a fixed picture.
 //   2. Cards wait (and survive app reloads) until the meal is over.
 //   3. On each card, confirm the servings, then "记录" adds the card's kcal
 //      to today's total for its category via /api/food-record; the card
@@ -24,6 +26,9 @@ const STORE_KEY = 'ht:pendingFoods';
 const RESULT_PAUSE_MS = 1100; // how long the recognised food name shows before the card appears
 const SHEET_ANIMATION_MS = 320;
 // Each user's record workflow has its own meal columns.
+const MANUAL_NAME = '手动记录';
+const MANUAL_MAX_KCAL = 5000;
+
 const MEALS_BY_USER = {
   bro: ['早餐', '午餐', '其他'], // first tab: L / M / N
   baby: ['早餐', '午餐', '晚餐', '零食'], // "Baby" tab: J / K / L / M
@@ -73,7 +78,13 @@ function renderMeals() {
   );
 }
 
+const manualBox = $('manual-kcal');
+const manualInput = $('manual-kcal-input');
+const noteBlock = $('food-note-block');
+const submitText = submitBtn.querySelector('.submit__text');
+
 const state = {
+  mode: 'photo', // 'photo' | 'manual' ("我忘了拍照")
   photo: null, // resized JPEG Blob for upload
   photoUrl: null, // object URL for the sheet preview
   thumb: null, // small JPEG data URL for the card
@@ -132,6 +143,8 @@ function closeSheet() {
 function resetSheet() {
   releasePhoto();
   renderMeals();
+  manualInput.value = '';
+  setMode('photo');
   setBusy(false);
   setMeal(mealForTime());
   noteInput.value = '';
@@ -149,11 +162,34 @@ function releasePhoto() {
   state.thumb = null;
 }
 
+// photo: snap or pick a photo, then 开始识别
+// manual: "我忘了拍照" — type the kcal, then 记录食物 makes its card (no note needed)
+function setMode(mode) {
+  state.mode = mode;
+  const manual = mode === 'manual';
+  pick.hidden = manual;
+  form.querySelector('.photo-actions').hidden = manual;
+  manualBox.hidden = !manual;
+  noteBlock.hidden = manual;
+  submitText.textContent = manual ? '记录食物' : '开始识别';
+  setStatus('', null);
+  updateSubmit();
+}
+
+function manualKcal() {
+  const n = Number.parseInt(manualInput.value, 10);
+  return Number.isFinite(n) && n >= 1 && n <= MANUAL_MAX_KCAL ? n : null;
+}
+
+function updateSubmit() {
+  submitBtn.disabled = state.busy || (state.mode === 'manual' ? !manualKcal() : !state.photo);
+}
+
 function setBusy(busy) {
   state.busy = busy;
   form.classList.toggle('is-loading', busy);
   submitBtn.classList.toggle('is-loading', busy);
-  submitBtn.disabled = busy || !state.photo;
+  updateSubmit();
   noteInput.disabled = busy;
   mealInputs().forEach((input) => (input.disabled = busy));
 }
@@ -247,8 +283,40 @@ async function toJpegBlob(canvas) {
 
 // ---------- estimate ----------
 
+// "我忘了拍照": a card from the typed kcal, no estimate needed
+function createManualFood() {
+  const kcal = manualKcal();
+  if (!kcal) {
+    setStatus(`请输入 1–${MANUAL_MAX_KCAL} 之间的整数`, 'error');
+    manualInput.focus();
+    return;
+  }
+  manualInput.blur();
+  const food = {
+    id: newId(),
+    foodType: MANUAL_NAME,
+    meal: selectedMeal(),
+    kcalPerServing: kcal,
+    servings: 1,
+    note: '',
+    thumb: '',
+    manual: true,
+    createdAt: new Date().toISOString(),
+  };
+  foods.unshift(food);
+  saveFoods();
+  const card = createFoodCard(food, { animate: true });
+  insertCard(list, card);
+  closeSheet();
+  card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
 async function onSubmit(event) {
   event.preventDefault();
+  if (state.mode === 'manual') {
+    if (!state.busy) createManualFood();
+    return;
+  }
   if (state.busy || !state.photo) return;
   if (!navigator.onLine) {
     setStatus('当前没有网络，请联网后再试', 'error');
@@ -325,7 +393,11 @@ function createFoodCard(food, { animate = false } = {}) {
   card.addEventListener('animationend', (e) => e.target === card && card.classList.remove('is-new'));
 
   let photo;
-  if (food.thumb) {
+  if (food.manual) {
+    // typed in by hand: the same fixed little picture every time
+    photo = el('div', 'food-card__photo food-card__photo--manual');
+    photo.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#manual-meal" /></svg>';
+  } else if (food.thumb) {
     photo = el('img', 'food-card__photo');
     photo.src = food.thumb;
     photo.alt = food.foodType;
@@ -466,6 +538,21 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !sheet.hidden) closeSheet();
 });
 $('food-camera').addEventListener('change', onPhotoChosen);
+$('food-manual').addEventListener('click', () => {
+  releasePhoto();
+  preview.removeAttribute('src');
+  pick.classList.remove('has-photo');
+  showResult('', null);
+  setMode('manual');
+  manualInput.focus();
+});
+$('food-photo-mode').addEventListener('click', () => setMode('photo'));
+manualInput.addEventListener('input', () => {
+  const digits = manualInput.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 4);
+  if (digits !== manualInput.value) manualInput.value = digits;
+  setStatus('', null);
+  updateSubmit();
+});
 $('food-library').addEventListener('change', onPhotoChosen);
 form.addEventListener('submit', onSubmit);
 
