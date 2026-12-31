@@ -1980,6 +1980,21 @@ body {
   transition: none;
 }
 
+/* dashed least-squares trend, recessive next to the real line */
+.trend-fit {
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+  transition: opacity 0.5s ease 0.6s;
+}
+
+.trend-fit.is-hidden {
+  opacity: 0;
+  transition: none;
+}
+
 /* the lowest day: a series-colored dot with a 2px surface ring */
 .trend-dot {
   fill: #e8506a;
@@ -1991,6 +2006,11 @@ body {
   fill: var(--text-2);
   font-size: 11px;
   font-weight: 700;
+  /* a white halo keeps it readable where the dashed trend crosses */
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 3px;
+  stroke-linejoin: round;
 }
 
 /* today: a ringed end-dot that breathes gently */

@@ -217,6 +217,26 @@ function monotonePath(pts) {
   return d;
 }
 
+// Least-squares slope (kg per day) over the days shown; the dashed line starts on the
+// first real weight and runs at that slope, so its end is where that pace would be today.
+function trendFit(rows) {
+  if (rows.length < 3) return null;
+  const t0 = Date.parse(rows[0].date);
+  const days = rows.map((r) => (Date.parse(r.date) - t0) / DAY_MS);
+  const span = days[days.length - 1];
+  if (span <= 0) return null;
+  const mx = days.reduce((a, b) => a + b, 0) / days.length;
+  const my = rows.reduce((a, r) => a + r.weightKg, 0) / rows.length;
+  let sxy = 0;
+  let sxx = 0;
+  days.forEach((d, i) => {
+    sxy += (d - mx) * (rows[i].weightKg - my);
+    sxx += (d - mx) ** 2;
+  });
+  const slope = sxy / sxx;
+  return { slope, end: rows[0].weightKg + slope * span };
+}
+
 function svgEl(tag, attrs = {}, parent) {
   const node = document.createElementNS(SVG_NS, tag);
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
@@ -238,10 +258,15 @@ function drawChart(rows, animate) {
   const dataW = plotW - IN.l - IN.r;
   const plotH = H - P.t - P.b;
 
-  // y: a padded, rounded range (weight is not drawn from zero: a 1 kg trend would be a flat line)
+  const t0 = Date.parse(rows[0].date);
+  const t1 = Date.parse(rows[rows.length - 1].date);
   const weights = rows.map((r) => r.weightKg);
-  let lo = Math.min(...weights);
-  let hi = Math.max(...weights);
+  const fit = trendFit(rows);
+
+  // y: a padded, rounded range (weight is not drawn from zero: a 1 kg trend would be a flat line);
+  // it also holds the end of the dashed trend, which can land outside the real weights
+  let lo = Math.min(...weights, ...(fit ? [fit.end] : []));
+  let hi = Math.max(...weights, ...(fit ? [fit.end] : []));
   const pad = Math.max(0.1, (hi - lo) * 0.1);
   lo -= pad;
   hi += pad;
@@ -251,8 +276,6 @@ function drawChart(rows, animate) {
   const y = (v) => P.t + plotH - ((v - lo) / (hi - lo)) * plotH;
 
   // x: by date, so a skipped day leaves a gap
-  const t0 = Date.parse(rows[0].date);
-  const t1 = Date.parse(rows[rows.length - 1].date);
   const x = (iso) => (t1 === t0 ? dataL + dataW / 2 : dataL + ((Date.parse(iso) - t0) / (t1 - t0)) * dataW);
   const pts = rows.map((r) => [x(r.date), y(r.weightKg)]);
 
@@ -282,7 +305,20 @@ function drawChart(rows, animate) {
   const line = monotonePath(pts);
   const base = P.t + plotH;
   const area = n > 1 ? svgEl('path', { d: `${line}L${pts[n - 1][0]},${base}L${pts[0][0]},${base}Z`, fill: 'url(#trend-wash)', class: 'trend-area' }, svg) : null;
+  // dashed trend: from the first real weight, at the least-squares slope, to the last day
+  const fitLine = fit
+    ? svgEl('line', { x1: pts[0][0], y1: pts[0][1], x2: pts[n - 1][0], y2: y(fit.end), class: 'trend-fit' }, svg)
+    : null;
   const path = svgEl('path', { d: line, class: 'trend-line', stroke: LINE }, svg);
+
+  // a tiny key in the top-left corner names the dashed line and its pace
+  if (fit) {
+    const key = svgEl('g', { class: 'trend-key', transform: 'translate(6 14)' }, svg);
+    svgEl('line', { x1: 0, x2: 16, y1: -4, y2: -4, class: 'trend-fit' }, key);
+    const week = Math.round(fit.slope * 7 * 10) / 10;
+    svgEl('text', { x: 22, y: 0, class: 'trend-axis' }, key).textContent =
+      week === 0 ? '趋势 每周基本持平' : `趋势 每周 ${week < 0 ? '−' : '+'}${Math.abs(week).toFixed(1)} kg`;
+  }
 
   // the lowest day gets a small label (unless it is today)
   const minIdx = rows.reduce((best, r, i) => (r.weightKg < rows[best].weightKg ? i : best), 0);
@@ -352,12 +388,14 @@ function drawChart(rows, animate) {
     path.style.strokeDasharray = `${len}`;
     path.style.strokeDashoffset = `${len}`;
     area?.classList.add('is-hidden');
+    fitLine?.classList.add('is-hidden');
     badge.classList.add('is-hidden');
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         path.classList.add('is-drawing');
         path.style.strokeDashoffset = '0';
         area?.classList.remove('is-hidden');
+        fitLine?.classList.remove('is-hidden');
         setTimeout(() => badge.classList.remove('is-hidden'), 650);
       }),
     );
