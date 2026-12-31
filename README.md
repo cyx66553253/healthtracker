@@ -3,6 +3,7 @@
 一个装到 iPhone 主屏幕上使用的 PWA（主屏幕名称 **Health**，猫爪图标，可爱浅色风格），部署在 Vercel。
 
 - **切换用户**：页面最上面的小胶囊开关，可以在 **Bro**（男生头像）和 **Baby**（女生头像）之间切换，默认 Bro，选择会保存在手机上。切换时黑色 toast 会演一小段：Bro 戴上掉下来的墨镜、身边蹦出小闪电（"Bro 上线！"）；Baby 软软地弹出来左右摇、身后飘起小爱心（"Baby 驾到～"），下面随机一句趣味文案。Bro 和 Baby 的界面完全一样，所有功能都接好了，Baby 的数据都在同一张表格的第二个标签页（"Baby"）（Baby 的类别是 早餐 / 午餐 / 晚餐 / 零食，按时间自动预选：6:00–10:59 早餐、11:00–14:59 午餐、17:00–20:59 晚餐、其他时间零食；运动是 健身房 和 走路）。以后新加的接口如果 Baby 还没有，在 Baby 模式下不会发出任何请求，显示"Baby 的接口还没接上，先占个位～"。待记录的卡片、上次体重、趋势图缓存按用户分开保存（Bro 沿用原来的 key，Baby 用 `ht:baby:…`）。正在记录时不能切换，避免结果记到另一个人身上。
+- **偏好设置（右上角齿轮）**：目前只有「推送 → 记录体重」。默认开启、8:30，打开后可按 15 分钟一档调时间，关掉后会记住原来的时间。第一次要点「允许通知」（iPhone 只在点按时弹授权框），之后每天到点收到 Health 的通知；当天已经记过体重就不再提醒。需要从主屏幕打开、iOS 16.4 以上。设置在手机本地（`ht:prefs`），服务器只存这台手机的推送订阅。
 - **体重**：输入体重（kg，最多两位小数；输入框灰字是上一次成功记录的值，−/+ 每次 0.05 kg），点"记录体重"通过 API 写入健康表格；成功时屏幕中间弹出黑色 toast，失败时在按钮下方显示原因。
 - **体重趋势**："今天的体重"右边的"趋势"小按钮，点开弹窗看体重折线图（7 天 / 30 天 / 全部）。有缓存时立刻显示上次的图，后台静默更新（右上角小标签显示"更新中 / 已是最新 / 暂时用上次的数据"）；没有缓存时显示小猫爪沿着折线走的加载动画。手指在图上滑动可以看每天的数值和比前一天的变化，最新一天挂着猫爪小牌子，最低点有标注；浅色点线是趋势线：从这段时间第一天的体重出发，按线性回归算出的斜率走到最后一天（左上角写着"趋势 每周 −0.4 kg"）；图下面写着这段时间的起始体重和现在的体重。只读，不写表格。
 - **还能吃多少？**：标题右边的馋猫按钮（以家里那只奶油色长毛猫为原型），点开弹窗看今天的热量缺口和"运动一下"后的缺口。加载时筷子从饭碗里一粒粒夹米、数字像老虎机一样翻滚；结果出来后每一位数字像里程表一样滚到实际值，并折算成几碗米饭、用对比条显示锻炼多出的那一截；两张卡配有图标小标签和角落里淡淡的大图标。只读，不写表格。
@@ -20,6 +21,7 @@ public/            静态前端（直接由 Vercel 托管）
   trend.js         体重趋势：调用 /api/weight-trend、本地缓存、折线图（SVG）、滑动查看和趋势线
   user.js          当前用户（Bro / Baby）、按用户分开的本地存储 key、所有 /api 请求的统一入口
   user-switch.js   页面顶部的 Bro / Baby 切换开关
+  settings.js      偏好设置（齿轮）：体重提醒的开关、时间、通知授权和推送订阅
   gap.js           还能吃多少：调用 /api/calorie-gap、数字滚动、米饭碗数和对比条
   exercise.js      添加运动：选类型、运动卡（时长 / 组数、今天累计）和记录
   cards.js         食物卡和运动卡共用：排序、收起动画、写入队列
@@ -35,8 +37,15 @@ api/
   food-record.js   Vercel Function：POST /api/food-record，把一张食物卡的热量累加到表格
   calorie-gap.js   Vercel Function：GET /api/calorie-gap，读取今天的热量缺口
   weight-trend.js  Vercel Function：GET /api/weight-trend，读取历史体重记录
+  push.js          Vercel Function：/api/push，保存 / 删除这台手机的提醒设置，可发测试通知
+  push-cron.js     Vercel Cron（每 15 分钟）：给到点的手机发体重提醒
   exercise.js      Vercel Function：POST /api/exercise，写入今天某项运动的总量
+lib/
+  kv.js            Upstash Redis（REST，无依赖；本地没配置时用内存）
+  webpush.js       Web Push：VAPID 签名 + aes128gcm 加密，只用 node:crypto
+  reminder.js      提醒的存储 key、文案、时区换算
 scripts/
+  gen-vapid.mjs    生成推送用的 VAPID 密钥和 CRON_SECRET（npm run push-keys）
   dev.mjs          本地开发服务器（模拟 Vercel：静态文件 + /api 路由）
   gen-icons.mjs    生成 PNG 图标（无依赖）
 ```
@@ -199,6 +208,14 @@ Baby（`X-Health-User: baby`）用 "Health - Return Trend BB" 工作流（`POST 
 
 前端把结果按用户缓存在 localStorage（Bro：`ht:weightTrend`，Baby：`ht:baby:weightTrend`）；记录体重成功后也会把这一天的新值写进缓存，下次打开趋势图马上能看到。
 
+### 体重提醒推送
+
+iPhone 主屏幕 App 不能自己定时弹通知，提醒走 Web Push：
+
+1. 偏好设置里点「允许通知」→ 手机向苹果推送服务订阅，订阅连同开关、时间（`08:30`）、时区和当前用户 `POST /api/push` 存进 Upstash Redis（`ht:push:*`）。改开关 / 时间、换用户、每次打开 App 都会同步一次。
+2. Vercel Cron 每 15 分钟调一次 `GET /api/push-cron`（带 `Authorization: Bearer <CRON_SECRET>`）。当地时间到了设定时间（晚到 1 小时内都算），且今天还没提醒过、这个用户今天也还没记体重（`/api/weight` 成功时会记下 `ht:push:weighed:<user>`），就发一条「该记体重啦」。订阅失效（404 / 410）会自动删除。
+3. 偏好设置里的「发一条测试通知」会立刻发一条，用来确认整条链路。
+
 ## 环境变量
 
 | 变量 | 说明 |
@@ -227,6 +244,15 @@ Baby（`X-Health-User: baby`）用 "Health - Return Trend BB" 工作流（`POST 
 | `WEIGHT_TREND_API_URL` | 可选，覆盖默认的体重记录工作流地址。 |
 | `BABY_WEIGHT_TREND_API_TOKEN` | Baby 的体重趋势工作流（32009）的 API key。不设置时 Baby 的趋势图显示模拟数据。 |
 | `BABY_WEIGHT_TREND_API_URL` | 可选，覆盖默认的 Baby 体重趋势工作流地址。 |
+
+推送还需要：
+
+| 变量 | 说明 |
+| --- | --- |
+| `KV_REST_API_URL` / `KV_REST_API_TOKEN` | Upstash Redis（在 Vercel Storage 里连上 `healthtracker-push` 时自动添加）。本地没有时用内存代替。 |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | 推送签名用的密钥对，`npm run push-keys` 生成。换了密钥，手机要重新点一次「允许通知」。 |
+| `CRON_SECRET` | 保护 `/api/push-cron`，Vercel Cron 会自动带上。也由 `npm run push-keys` 生成。 |
+| `VAPID_SUBJECT` | 可选，推送联系地址，默认是网站地址。 |
 
 本地开发：复制 `.env.example` 为 `.env.local` 并填写。线上：Vercel → Project → Settings → Environment Variables。
 

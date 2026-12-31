@@ -1,4 +1,5 @@
 import './user-switch.js';
+import './settings.js';
 import './food.js';
 import './exercise.js';
 import './gap.js';
@@ -16,20 +17,8 @@ const input = document.getElementById('weight');
 const submitBtn = document.getElementById('submit');
 const statusEl = document.getElementById('status');
 
-function greeting(hour) {
-  if (hour < 5) return '夜深啦，早点休息';
-  if (hour < 11) return '早上好';
-  if (hour < 13) return '中午好';
-  if (hour < 18) return '下午好';
-  return '晚上好';
-}
-
-const now = new Date();
-document.getElementById('today').textContent = `${now.toLocaleDateString('zh-CN', {
-  month: 'long',
-  day: 'numeric',
-  weekday: 'long',
-})} · ${greeting(now.getHours())}`;
+// the date line ("12月31日星期四 · 下午好") is written by a tiny script in
+// index.html before the first paint, so the header does not jump on reload
 
 // ---------- helpers ----------
 

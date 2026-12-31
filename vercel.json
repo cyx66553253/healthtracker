@@ -19,6 +19,12 @@
     },
     "api/weight-trend.js": {
       "maxDuration": 30
+    },
+    "api/push.js": {
+      "maxDuration": 15
+    },
+    "api/push-cron.js": {
+      "maxDuration": 60
     }
   },
   "headers": [
@@ -43,6 +49,12 @@
           "value": "application/manifest+json"
         }
       ]
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/push-cron",
+      "schedule": "*/15 * * * *"
     }
   ]
 }

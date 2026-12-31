@@ -6,7 +6,8 @@
   "description": "iOS PWA for logging health data (weight first), hosted on Vercel",
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "icons": "node scripts/gen-icons.mjs"
+    "icons": "node scripts/gen-icons.mjs",
+    "push-keys": "node scripts/gen-vapid.mjs"
   },
   "engines": {
     "node": ">=18"

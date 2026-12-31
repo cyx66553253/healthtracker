@@ -14,7 +14,7 @@ const USER_KEY = 'ht:user';
 
 export const USERS = {
   bro: { name: 'Bro', apis: 'all' },
-  baby: { name: 'Baby', apis: ['/api/weight', '/api/weight-trend', '/api/food', '/api/food-record', '/api/exercise', '/api/calorie-gap'] },
+  baby: { name: 'Baby', apis: ['/api/weight', '/api/weight-trend', '/api/food', '/api/food-record', '/api/exercise', '/api/calorie-gap', '/api/push'] },
 };
 
 export const NOT_READY = 'Baby 的接口还没接上，先占个位～';

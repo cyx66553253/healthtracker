@@ -20,6 +20,9 @@
 // Without the user's token the function answers in mock mode
 // ({ ok: true, mock: true }) so the UI can be tried locally.
 
+import { kv, kvConfigured } from '../lib/kv.js';
+import { weighedKey } from '../lib/reminder.js';
+
 const TARGETS = {
   bro: { url: 'https://ai.insea.io/api/workflows/31965/run', tokenEnv: 'WEIGHT_API_TOKEN', urlEnv: 'WEIGHT_API_URL' },
   baby: { url: 'https://ai.insea.io/api/workflows/32006/run', tokenEnv: 'BABY_WEIGHT_API_TOKEN', urlEnv: 'BABY_WEIGHT_API_URL' },
@@ -84,6 +87,9 @@ export async function POST(request) {
     console.warn('weight workflow did not confirm the write', user, requestId);
     return json({ ok: false, error: '表格没有确认写入（今天的日期行可能不存在）' }, 502);
   }
+
+  // best effort: lets the weight reminder skip a user who has already weighed in today
+  if (kvConfigured()) await kv(['SET', weighedKey(user), new Date().toISOString()]).catch((err) => console.warn('could not note the weigh-in', err));
 
   return json({ ok: true, user, ...entry, requestId });
 }
