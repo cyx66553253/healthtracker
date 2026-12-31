@@ -1,21 +1,29 @@
-// POST /api/weight — records today's weight.
+// POST /api/weight — records today's weight for Bro or Baby.
 //
 // The browser never talks to the data API directly: this Vercel function
-// forwards the request so the API token stays server-side.
+// forwards the request so the API token stays server-side. The app says who
+// is saving in the X-Health-User header (bro | baby); anything else is Bro.
 //
-// Upstream: the "Health - Write Weight" workflow on Alpha Intelligence.
-// It writes weight_kg into column B of today's row (Singapore date) on the
-// first tab of the health Google Sheet, reads it back, and answers
-// data.outputs.result === true only when the write is confirmed.
+// Upstream workflows on Alpha Intelligence (same contract: weight_kg in,
+// data.outputs.result === true only when the write is read back and confirmed):
+//   Bro  — "Health - Write Weight" (31965): column B of today's row on the
+//          first tab of the health Google Sheet.
+//   Baby — "Health - Write Weight BB" (32006): column B of today's row on the
+//          second tab of the same sheet.
 //
 // Environment variables (Vercel → Project → Settings → Environment Variables):
-//   WEIGHT_API_TOKEN  required; sent as "Authorization: Bearer <token>"
-//   WEIGHT_API_URL    optional override of the workflow run endpoint
+//   WEIGHT_API_TOKEN       Bro's token; sent as "Authorization: Bearer <token>"
+//   WEIGHT_API_URL         optional override of Bro's workflow endpoint
+//   BABY_WEIGHT_API_TOKEN  Baby's token
+//   BABY_WEIGHT_API_URL    optional override of Baby's workflow endpoint
 //
-// Without WEIGHT_API_TOKEN the function answers in mock mode
+// Without the user's token the function answers in mock mode
 // ({ ok: true, mock: true }) so the UI can be tried locally.
 
-const DEFAULT_API_URL = 'https://ai.insea.io/api/workflows/31965/run';
+const TARGETS = {
+  bro: { url: 'https://ai.insea.io/api/workflows/31965/run', tokenEnv: 'WEIGHT_API_TOKEN', urlEnv: 'WEIGHT_API_URL' },
+  baby: { url: 'https://ai.insea.io/api/workflows/32006/run', tokenEnv: 'BABY_WEIGHT_API_TOKEN', urlEnv: 'BABY_WEIGHT_API_URL' },
+};
 const MIN_KG = 20;
 const MAX_KG = 300;
 const UPSTREAM_TIMEOUT_MS = 25_000;
@@ -36,21 +44,23 @@ export async function POST(request) {
   const recordedAt = isValidDate(body?.recordedAt) ? body.recordedAt : new Date().toISOString();
   const entry = { weightKg: Math.round(weightKg * 100) / 100, recordedAt };
 
-  const token = process.env.WEIGHT_API_TOKEN;
+  const user = request.headers.get('x-health-user') === 'baby' ? 'baby' : 'bro';
+  const target = TARGETS[user];
+  const token = process.env[target.tokenEnv];
   if (!token) {
-    return json({ ok: true, mock: true, ...entry });
+    return json({ ok: true, mock: true, user, ...entry });
   }
 
   let upstream;
   try {
-    upstream = await fetch(process.env.WEIGHT_API_URL || DEFAULT_API_URL, {
+    upstream = await fetch(process.env[target.urlEnv] || target.url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify({ weight_kg: entry.weightKg }),
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
   } catch (err) {
-    console.error('weight upstream request failed', err);
+    console.error('weight upstream request failed', user, err);
     const timedOut = err?.name === 'TimeoutError';
     return json({ ok: false, error: timedOut ? '数据接口超时' : '无法连接数据接口' }, 502);
   }
@@ -59,23 +69,23 @@ export async function POST(request) {
   const requestId = result?.request_id;
 
   if (upstream.status === 401 || upstream.status === 403) {
-    console.error('weight upstream auth failed', upstream.status, requestId, result?.error);
+    console.error('weight upstream auth failed', user, upstream.status, requestId, result?.error);
     return json({ ok: false, error: 'API token 无效或没有权限' }, 502);
   }
   if (!upstream.ok) {
-    console.error('weight upstream error', upstream.status, requestId, result?.error);
+    console.error('weight upstream error', user, upstream.status, requestId, result?.error);
     return json({ ok: false, error: `数据接口返回 ${upstream.status}` }, 502);
   }
   if (result?.data?.status !== 'succeeded') {
-    console.error('weight workflow not succeeded', requestId, result?.data?.status, result?.error);
+    console.error('weight workflow not succeeded', user, requestId, result?.data?.status, result?.error);
     return json({ ok: false, error: '写入流程没有执行完成' }, 502);
   }
   if (result.data.outputs?.result !== true) {
-    console.warn('weight workflow did not confirm the write', requestId);
+    console.warn('weight workflow did not confirm the write', user, requestId);
     return json({ ok: false, error: '表格没有确认写入（今天的日期行可能不存在）' }, 502);
   }
 
-  return json({ ok: true, ...entry, requestId });
+  return json({ ok: true, user, ...entry, requestId });
 }
 
 async function readJson(response) {

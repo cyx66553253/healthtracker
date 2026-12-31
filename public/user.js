@@ -1,19 +1,20 @@
 // Who is using the app: Bro (the default; every feature so far is his) or
-// Baby (the same screens; her workflows are not set up yet).
+// Baby (the same screens; only her weight workflow is set up so far).
 //
 // - The choice is kept on the phone (ht:user) and shown by the header switch.
 // - Things kept on the phone are per user: Bro keeps the original keys, so
 //   nothing already saved moves; Baby gets her own (ht:baby:…).
-// - Every /api call goes through api(). For Baby it does not leave the phone
-//   yet: it answers like a failed request, so each screen shows its usual
-//   error with a "not wired up yet" message. When Baby's workflows exist,
-//   this is the one place that routes her calls.
+// - Every /api call goes through api(), which tells the server who is asking
+//   (X-Health-User). An endpoint a user does not have yet never leaves the
+//   phone: it answers like a failed request, so each screen shows its usual
+//   error with a "not wired up yet" message. To give Baby another feature,
+//   add its path to her list here and teach that endpoint about her.
 
 const USER_KEY = 'ht:user';
 
 export const USERS = {
-  bro: { name: 'Bro', ready: true },
-  baby: { name: 'Baby', ready: false },
+  bro: { name: 'Bro', apis: 'all', hello: '' },
+  baby: { name: 'Baby', apis: ['/api/weight'], hello: '记录体重已接好，其他功能还在准备中' },
 };
 
 export const NOT_READY = 'Baby 的接口还没接上，先占个位～';
@@ -49,8 +50,14 @@ export function setUser(next) {
   return true;
 }
 
-export function api(url, options) {
-  if (USERS[current].ready) return fetch(url, options);
+export function api(url, options = {}) {
+  const { apis } = USERS[current];
+  const path = String(url).split('?')[0];
+  if (apis === 'all' || apis.includes(path)) {
+    const headers = new Headers(options.headers);
+    headers.set('X-Health-User', current);
+    return fetch(url, { ...options, headers });
+  }
   return Promise.resolve(
     new Response(JSON.stringify({ ok: false, error: NOT_READY }), {
       status: 501,

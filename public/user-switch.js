@@ -23,7 +23,7 @@ function choose(opt) {
   avatar.classList.remove('is-pop');
   void avatar.offsetWidth; // restart the hop
   avatar.classList.add('is-pop');
-  toast.info(`Hi ${USERS[next].name}～`, USERS[next].ready ? '' : '界面先占位，接口还在准备中');
+  toast.info(`Hi ${USERS[next].name}～`, USERS[next].hello);
 }
 
 options.forEach((opt) => opt.addEventListener('click', () => choose(opt)));

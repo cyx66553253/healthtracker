@@ -2,7 +2,7 @@
 
 一个装到 iPhone 主屏幕上使用的 PWA（主屏幕名称 **Health**，猫爪图标，可爱浅色风格），部署在 Vercel。
 
-- **切换用户**：页面最上面的小胶囊开关，可以在 **Bro**（男生头像）和 **Baby**（女生头像）之间切换，默认 Bro，选择会保存在手机上。现在所有功能都是 Bro 的；Baby 的界面完全一样，但她的接口还没接：Baby 模式下任何请求都不会发出去，每个地方都显示"Baby 的接口还没接上，先占个位～"。待记录的卡片、上次体重、趋势图缓存按用户分开保存（Bro 沿用原来的 key，Baby 用 `ht:baby:…`）。正在记录时不能切换，避免结果记到另一个人身上。
+- **切换用户**：页面最上面的小胶囊开关，可以在 **Bro**（男生头像）和 **Baby**（女生头像）之间切换，默认 Bro，选择会保存在手机上。现在所有功能都是 Bro 的；Baby 的界面完全一样，目前只接好了**记录体重**（写进同一张表格的第二个标签页），其他功能在 Baby 模式下不会发出任何请求，显示"Baby 的接口还没接上，先占个位～"。待记录的卡片、上次体重、趋势图缓存按用户分开保存（Bro 沿用原来的 key，Baby 用 `ht:baby:…`）。正在记录时不能切换，避免结果记到另一个人身上。
 - **体重**：输入体重（kg，最多两位小数；输入框灰字是上一次成功记录的值，−/+ 每次 0.05 kg），点"记录体重"通过 API 写入健康表格；成功时屏幕中间弹出黑色 toast，失败时在按钮下方显示原因。
 - **体重趋势**："今天的体重"右边的"趋势"小按钮，点开弹窗看体重折线图（7 天 / 30 天 / 全部）。有缓存时立刻显示上次的图，后台静默更新（右上角小标签显示"更新中 / 已是最新 / 暂时用上次的数据"）；没有缓存时显示小猫爪沿着折线走的加载动画。手指在图上滑动可以看每天的数值和比前一天的变化，最新一天挂着猫爪小牌子，最低点有标注；浅色点线是趋势线：从这段时间第一天的体重出发，按线性回归算出的斜率走到最后一天（左上角写着"趋势 每周 −0.4 kg"）；图下面写着这段时间的起始体重和现在的体重。只读，不写表格。
 - **还能吃多少？**：标题右边的馋猫按钮（以家里那只奶油色长毛猫为原型），点开弹窗看今天的热量缺口和"运动一下"后的缺口。加载时筷子从饭碗里一粒粒夹米、数字像老虎机一样翻滚；结果出来后每一位数字像里程表一样滚到实际值，并折算成几碗米饭、用对比条显示锻炼多出的那一截；两张卡配有图标小标签和角落里淡淡的大图标。只读，不写表格。
@@ -57,11 +57,12 @@ toast.success('标题', '说明', { duration: 3000 }); // 默认 2.2 秒后消�
 
 ## API 约定
 
-前端 → `/api/weight`
+前端 → `/api/weight`（所有 `/api/*` 请求都带 `X-Health-User: bro | baby`，由 `public/user.js` 的 `api()` 统一加上）
 
 ```http
 POST /api/weight
 Content-Type: application/json
+X-Health-User: bro
 
 { "weightKg": 70.5, "recordedAt": "2026-12-30T08:00:00.000Z" }
 ```
@@ -85,6 +86,17 @@ Content-Type: application/json
 ```
 
 工作流按新加坡日期找到健康 Google 表格第一个标签页 A 列的今天，把体重写进同一行的 B 列，回读核对后返回 `data.outputs.result`。只有 `data.status === "succeeded"` 且 `result === true` 才算写入成功。
+
+Baby（`X-Health-User: baby`）用的是 "Health - Write Weight BB" 工作流，接口格式完全一样，写进同一张表格的**第二个标签页**：
+
+```http
+POST https://ai.insea.io/api/workflows/32006/run
+Authorization: Bearer <BABY_WEIGHT_API_TOKEN>
+
+{ "weight_kg": 50.2 }
+```
+
+`weight_kg` 为 0 时工作流不写入、返回 `result: false`，可用于安全测试。
 
 ### 食物热量
 
@@ -184,6 +196,8 @@ Authorization: Bearer <WEIGHT_TREND_API_TOKEN>
 | --- | --- |
 | `WEIGHT_API_TOKEN` | 工作流的 API key，作为 `Authorization: Bearer <token>` 发送。不设置时 `/api/weight` 进入模拟模式，只返回成功、不写入。 |
 | `WEIGHT_API_URL` | 可选，覆盖默认的体重工作流地址。 |
+| `BABY_WEIGHT_API_TOKEN` | Baby 的体重工作流（32006）的 API key。不设置时 Baby 记录体重进入模拟模式，不写入。 |
+| `BABY_WEIGHT_API_URL` | 可选，覆盖默认的 Baby 体重工作流地址。 |
 | `FOOD_API_TOKEN` | 食物热量工作流的 API key。不设置时 `/api/food` 返回模拟结果。 |
 | `FOOD_API_URL` | 可选，覆盖默认的食物工作流地址。 |
 | `FOOD_RECORD_API_TOKEN` | 记录卡路里工作流的 API key。不设置时 `/api/food-record` 进入模拟模式，不写入。 |
