@@ -10,6 +10,7 @@
 import { toast } from './toast.js';
 import { FLY_OUT_MS, sleep, trimNumber, newId, el, insertCard, collapseCard, enqueueWrite } from './cards.js';
 import { createLoader } from './loaders.js';
+import { api, userKey } from './user.js';
 
 const MAX_SIDE = 1280; // uploaded photo, ~200–400 KB
 const THUMB_SIDE = 240; // card thumbnail kept in localStorage, ~15–25 KB
@@ -58,7 +59,7 @@ let foods = loadFoods(); // newest first
 
 function loadFoods() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+    const saved = JSON.parse(localStorage.getItem(userKey(STORE_KEY)));
     return Array.isArray(saved)
       ? saved.filter((f) => f && f.id && f.foodType && Number.isFinite(f.kcalPerServing))
       : [];
@@ -69,7 +70,7 @@ function loadFoods() {
 
 function saveFoods() {
   try {
-    localStorage.setItem(STORE_KEY, JSON.stringify(foods));
+    localStorage.setItem(userKey(STORE_KEY), JSON.stringify(foods));
   } catch (err) {
     console.warn('could not save food cards', err);
     toast.error('存储空间不足', '这张卡片关掉 App 后可能会丢失');
@@ -237,7 +238,7 @@ async function onSubmit(event) {
   if (note) body.append('note', note);
 
   try {
-    const res = await fetch('/api/food', { method: 'POST', body, signal: controller.signal });
+    const res = await api('/api/food', { method: 'POST', body, signal: controller.signal });
     const data = await res.json().catch(() => null);
 
     if (!res.ok || !data?.ok) {
@@ -415,7 +416,7 @@ async function onRecord(card, food, meal, controls) {
 // Adds the calories to today's total for the category (早餐 / 午餐 / 其他).
 // Never retried automatically: the sheet adds, so a retry could count twice.
 async function recordFood({ calories, category }) {
-  const res = await fetch('/api/food-record', {
+  const res = await api('/api/food-record', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ calories, category }),
@@ -439,3 +440,10 @@ $('food-library').addEventListener('change', onPhotoChosen);
 form.addEventListener('submit', onSubmit);
 
 foods.forEach((food) => insertCard(list, createFoodCard(food)));
+
+// another user: swap in their waiting food cards
+window.addEventListener('userchange', () => {
+  list.querySelectorAll('.food-card:not(.food-card--exercise)').forEach((card) => card.remove());
+  foods = loadFoods();
+  foods.forEach((food) => insertCard(list, createFoodCard(food)));
+});

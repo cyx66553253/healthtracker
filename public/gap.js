@@ -5,6 +5,8 @@
 // to the real number, the gap is shown in bowls of rice, and a bar shows how
 // much extra room a workout gives.
 
+import { api } from './user.js';
+
 const RICE_BOWL_KCAL = 230; // one bowl of cooked white rice, about 200 g
 const MAX_BOWLS = 8;
 const ROW_EM = 1.1; // height of one digit in a rolling strip (matches .odo in styles.css)
@@ -113,7 +115,7 @@ async function load() {
   controller = new AbortController();
   show('loading');
   try {
-    const res = await fetch('/api/calorie-gap', { cache: 'no-store', signal: controller.signal });
+    const res = await api('/api/calorie-gap', { cache: 'no-store', signal: controller.signal });
     const data = await res.json().catch(() => null);
     if (!res.ok || !data?.ok) throw new Error(data?.error || `计算失败（${res.status}）`);
     render(data);

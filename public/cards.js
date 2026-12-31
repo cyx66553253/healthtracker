@@ -1,5 +1,7 @@
 // Helpers shared by food cards and exercise cards.
 
+import { holdUser } from './user.js';
+
 export const FLY_OUT_MS = 650;
 export const COLLAPSE_MS = 280;
 
@@ -38,7 +40,9 @@ export async function collapseCard(card) {
 // the previous exercise write has landed.
 let writeChain = Promise.resolve();
 export function enqueueWrite(task) {
+  const release = holdUser(); // no switching users until this write has landed
   const run = writeChain.then(task, task);
   writeChain = run.catch(() => {});
+  run.then(release, release);
   return run;
 }

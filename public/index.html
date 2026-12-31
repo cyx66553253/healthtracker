@@ -21,6 +21,9 @@
 
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/toast.css" />
+  <script>
+    try { document.documentElement.dataset.user = localStorage.getItem('ht:user') === 'baby' ? 'baby' : 'bro'; } catch (e) {}
+  </script>
 </head>
 <body>
   <!-- reusable paw glyph -->
@@ -44,6 +47,57 @@
     <symbol id="trend-icon" viewBox="0 0 24 24">
       <path d="M3.5 17.5 9 12l3.6 3L20 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
       <circle cx="20" cy="7.5" r="2.2" fill="currentColor" />
+    </symbol>
+    <symbol id="avatar-bro" viewBox="0 0 48 48">
+      <!-- Bro: chibi boy, spiky dark-brown hair with an ahoge, blue tee -->
+      <path d="M8.6 48c1.2-5.8 7.2-8.8 15.4-8.8s14.2 3 15.4 8.8z" fill="#6f9fe6" />
+      <path d="M20.8 35.6h6.4v5c-1 1.5-5.4 1.5-6.4 0z" fill="#f4c6a9" />
+      <path d="M20.2 40.4 24 43.4l3.8-3" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+      <ellipse cx="11.8" cy="26.4" rx="2.3" ry="3.1" fill="#ffd3bb" />
+      <ellipse cx="36.2" cy="26.4" rx="2.3" ry="3.1" fill="#ffd3bb" />
+      <path d="M12.2 22.6c0 9 5 16 11.8 17 6.8-1 11.8-8 11.8-17 0-7.4-5-11.6-11.8-11.6S12.2 15.2 12.2 22.6z" fill="#ffe4d3" />
+      <path d="M10.8 26.6C9.6 15.6 15 7.4 24 7.2c9 .2 14.4 8.4 13.2 19.4l-2-7-1.4 3.8-1.6-5.6-2.6 4.4-1.8-5.2-2.6 4.6-2.2-5-2.6 4.8-2-4.8-2.6 4.6-1.6-4.2-1.6 4.6z" fill="#3e2c25" />
+      <path d="M24.4 7.6c-1.8-2.8 0-5.4 2.8-5 -1.6.9-2 2.6-1.1 4.8z" fill="#3e2c25" />
+      <path d="M15.8 13.2c2.4-2.6 5.6-3.6 9.2-3.4" fill="none" stroke="#6b4d41" stroke-width="1.3" stroke-linecap="round" />
+      <ellipse cx="18.4" cy="27.8" rx="2.7" ry="3.5" fill="#3b2a24" />
+      <ellipse cx="29.6" cy="27.8" rx="2.7" ry="3.5" fill="#3b2a24" />
+      <ellipse cx="18.4" cy="29" rx="1.8" ry="1.9" fill="#80604d" />
+      <ellipse cx="29.6" cy="29" rx="1.8" ry="1.9" fill="#80604d" />
+      <circle cx="19.4" cy="26.5" r="1.15" fill="#fff" />
+      <circle cx="30.6" cy="26.5" r="1.15" fill="#fff" />
+      <circle cx="17.6" cy="29.4" r=".55" fill="#fff" />
+      <circle cx="28.8" cy="29.4" r=".55" fill="#fff" />
+      <ellipse cx="14.6" cy="32.4" rx="2.4" ry="1.3" fill="#ff9a9a" fill-opacity=".5" />
+      <ellipse cx="33.4" cy="32.4" rx="2.4" ry="1.3" fill="#ff9a9a" fill-opacity=".5" />
+      <path d="M21.7 33.3q2.3 3.6 4.6 0z" fill="#b84b52" />
+    </symbol>
+    <symbol id="avatar-baby" viewBox="0 0 48 48">
+      <!-- Baby: chibi girl, long chestnut hair with rounded bangs and a pink bow -->
+      <path d="M24 6.4C12.4 6.4 8.2 14.8 8.6 25.2c.3 8-1 14.8-2.8 22.8h36.4c-1.8-8-3.1-14.8-2.8-22.8C39.8 14.8 35.6 6.4 24 6.4z" fill="#7a4630" />
+      <path d="M10 48c1.2-5.4 6.6-8.4 14-8.4s12.8 3 14 8.4z" fill="#ff9fb6" />
+      <path d="M20.8 35.6h6.4v5c-1 1.5-5.4 1.5-6.4 0z" fill="#f4c6a9" />
+      <path d="M12.2 22.6c0 9 5 16 11.8 17 6.8-1 11.8-8 11.8-17 0-7.4-5-11.6-11.8-11.6S12.2 15.2 12.2 22.6z" fill="#ffe4d3" />
+      <path d="M10.6 25.6C10 15.2 15.6 8.2 24 8.2s14 7 13.4 17.4l-1.2-4.6Q34.4 23.6 32.6 19.6 30.6 24 28.4 19.4 26.2 24.2 24 19.2 21.8 24.2 19.6 19.4 17.4 24 15.4 19.6 13.6 23.6 11.8 21z" fill="#8a5038" />
+      <path d="M11.8 21.2C10.4 28.6 11 35 13.4 40.8 13.8 35.2 14.6 29.2 16 24.2z" fill="#8a5038" />
+      <path d="M36.2 21.2C37.6 28.6 37 35 34.6 40.8 34.2 35.2 33.4 29.2 32 24.2z" fill="#8a5038" />
+      <path d="M15.4 13.6c2.6-2.8 5.8-3.8 9.4-3.6" fill="none" stroke="#b07456" stroke-width="1.3" stroke-linecap="round" />
+      <g transform="rotate(16 33.6 11.4)">
+        <path d="M33.6 11.4 28.8 8.2Q27.6 11.6 29 14.8z" fill="#ff7f9e" />
+        <path d="M33.6 11.4 38.4 8.2Q39.6 11.6 38.2 14.8z" fill="#ff7f9e" />
+        <circle cx="33.6" cy="11.4" r="1.8" fill="#ff5c84" />
+      </g>
+      <ellipse cx="18.6" cy="28.2" rx="3" ry="4" fill="#45261f" />
+      <ellipse cx="29.4" cy="28.2" rx="3" ry="4" fill="#45261f" />
+      <ellipse cx="18.6" cy="29.6" rx="2.1" ry="2.3" fill="#b3644b" />
+      <ellipse cx="29.4" cy="29.6" rx="2.1" ry="2.3" fill="#b3644b" />
+      <circle cx="19.7" cy="26.6" r="1.3" fill="#fff" />
+      <circle cx="30.5" cy="26.6" r="1.3" fill="#fff" />
+      <circle cx="17.7" cy="30.2" r=".6" fill="#fff" />
+      <circle cx="28.5" cy="30.2" r=".6" fill="#fff" />
+      <path d="M15.4 27.4Q18.6 21.8 21.8 27M15.4 27.4 14.1 26.1M32.6 27.4Q29.4 21.8 26.2 27M32.6 27.4 33.9 26.1" fill="none" stroke="#3a221e" stroke-width="1.5" stroke-linecap="round" />
+      <ellipse cx="16" cy="32.8" rx="2.2" ry="1.2" fill="#ff8fa3" fill-opacity=".6" />
+      <ellipse cx="32" cy="32.8" rx="2.2" ry="1.2" fill="#ff8fa3" fill-opacity=".6" />
+      <path d="M22.7 33.8q1.3 2 2.6 0z" fill="#e0667a" />
     </symbol>
     <symbol id="dumbbell" viewBox="0 0 24 24">
       <!-- dumbbell, tilted: bar, two inner plates, two outer plates -->
@@ -207,6 +261,15 @@
 
   <main class="app">
     <header class="header">
+      <div class="user-switch" id="user-switch" role="radiogroup" aria-label="切换用户">
+        <span class="user-switch__thumb" aria-hidden="true"></span>
+        <button type="button" class="user-switch__opt" role="radio" aria-checked="true" data-user="bro">
+          <span class="avatar avatar--bro" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#avatar-bro" /></svg></span>Bro
+        </button>
+        <button type="button" class="user-switch__opt" role="radio" aria-checked="false" data-user="baby">
+          <span class="avatar avatar--baby" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#avatar-baby" /></svg></span>Baby
+        </button>
+      </div>
       <p class="header__date" id="today"></p>
       <h1 class="header__title">
         Health

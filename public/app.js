@@ -1,8 +1,10 @@
+import './user-switch.js';
 import './food.js';
 import './exercise.js';
 import './gap.js';
 import { rememberWeight } from './trend.js';
 import { toast } from './toast.js';
+import { api, holdUser, userKey } from './user.js';
 
 const MIN_KG = 20;
 const MAX_KG = 300;
@@ -61,7 +63,7 @@ function setLoading(loading) {
 
 function loadLast() {
   try {
-    const last = JSON.parse(localStorage.getItem(LAST_KEY));
+    const last = JSON.parse(localStorage.getItem(userKey(LAST_KEY)));
     return Number.isFinite(last?.weightKg) ? last : null;
   } catch {
     return null;
@@ -120,10 +122,11 @@ form.addEventListener('submit', async (event) => {
 
   input.blur(); // dismiss the iOS keyboard
   setLoading(true);
+  const release = holdUser();
   setStatus('', null);
 
   try {
-    const res = await fetch('/api/weight', {
+    const res = await api('/api/weight', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ weightKg, recordedAt: new Date().toISOString() }),
@@ -143,7 +146,7 @@ form.addEventListener('submit', async (event) => {
     }
 
     localStorage.setItem(
-      LAST_KEY,
+      userKey(LAST_KEY),
       JSON.stringify({ weightKg: data.weightKg, recordedAt: data.recordedAt }),
     );
     renderPlaceholder();
@@ -160,10 +163,18 @@ form.addEventListener('submit', async (event) => {
     console.error(err);
   } finally {
     setLoading(false);
+    release();
   }
 });
 
 renderPlaceholder();
+
+// another user: their own last weight in the hint, a clean field
+window.addEventListener('userchange', () => {
+  input.value = '';
+  setStatus('', null);
+  renderPlaceholder();
+});
 
 // ---------- service worker ----------
 

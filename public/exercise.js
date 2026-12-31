@@ -12,6 +12,7 @@
 import { toast } from './toast.js';
 import { FLY_OUT_MS, sleep, newId, el, insertCard, collapseCard, enqueueWrite } from './cards.js';
 import { createLoader } from './loaders.js';
+import { api, userKey } from './user.js';
 
 const STORE_KEY = 'ht:pendingExercises';
 const SHEET_ANIMATION_MS = 320;
@@ -33,7 +34,7 @@ let exercises = loadExercises(); // newest first
 
 function loadExercises() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+    const saved = JSON.parse(localStorage.getItem(userKey(STORE_KEY)));
     return Array.isArray(saved)
       ? saved.filter((x) => x && x.id && TYPES[x.exercise] && Number.isFinite(x.amount))
       : [];
@@ -44,7 +45,7 @@ function loadExercises() {
 
 function saveExercises() {
   try {
-    localStorage.setItem(STORE_KEY, JSON.stringify(exercises));
+    localStorage.setItem(userKey(STORE_KEY), JSON.stringify(exercises));
   } catch (err) {
     console.warn('could not save exercise cards', err);
   }
@@ -205,7 +206,7 @@ async function onRecord(card, item, controls) {
 }
 
 async function sendExercise(exercise, amount) {
-  const res = await fetch('/api/exercise', {
+  const res = await api('/api/exercise', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ exercise, amount }),
@@ -225,3 +226,10 @@ document.addEventListener('keydown', (e) => {
 form.addEventListener('submit', onCreate);
 
 exercises.forEach((item) => insertCard(list, createExerciseCard(item)));
+
+// another user: swap in their waiting exercise cards
+window.addEventListener('userchange', () => {
+  list.querySelectorAll('.food-card--exercise').forEach((card) => card.remove());
+  exercises = loadExercises();
+  exercises.forEach((item) => insertCard(list, createExerciseCard(item)));
+});

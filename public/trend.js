@@ -10,7 +10,9 @@
 // labels only on today's point and the lowest point, a crosshair + tooltip that
 // snaps to the nearest day, and a list of every day as the table view.
 
-const CACHE_KEY = 'ht:weightTrend';
+import { api, userKey } from './user.js';
+
+const CACHE_KEY = 'ht:weightTrend'; // per user (see user.js)
 const LINE = '#e8506a';
 const SHEET_ANIMATION_MS = 320;
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -33,7 +35,7 @@ const state = { records: [], range: '30', controller: null, syncTimer: null };
 
 function loadCache() {
   try {
-    const saved = JSON.parse(localStorage.getItem(CACHE_KEY));
+    const saved = JSON.parse(localStorage.getItem(userKey(CACHE_KEY)));
     return Array.isArray(saved?.records) ? saved : null;
   } catch {
     return null;
@@ -42,7 +44,7 @@ function loadCache() {
 
 function saveCache(records) {
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ records, fetchedAt: new Date().toISOString() }));
+    localStorage.setItem(userKey(CACHE_KEY), JSON.stringify({ records, fetchedAt: new Date().toISOString() }));
   } catch {
     // a full phone only loses the cache, not the chart
   }
@@ -55,7 +57,7 @@ export function rememberWeight(date, weightKg) {
   const records = cached.records.filter((r) => r.date !== date);
   records.push({ date, weightKg });
   records.sort((a, b) => (a.date < b.date ? -1 : 1));
-  localStorage.setItem(CACHE_KEY, JSON.stringify({ ...cached, records }));
+  localStorage.setItem(userKey(CACHE_KEY), JSON.stringify({ ...cached, records }));
 }
 
 // ---------- sheet ----------
@@ -103,7 +105,7 @@ async function refresh(hasCache) {
   state.controller = controller;
   if (!hasCache) show('loading');
   try {
-    const res = await fetch('/api/weight-trend', { cache: 'no-store', signal: controller.signal });
+    const res = await api('/api/weight-trend', { cache: 'no-store', signal: controller.signal });
     const data = await res.json().catch(() => null);
     if (!res.ok || !data?.ok) throw new Error(data?.error || `读取失败（${res.status}）`);
 
