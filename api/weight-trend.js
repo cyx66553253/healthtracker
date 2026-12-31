@@ -1,37 +1,47 @@
-// GET /api/weight-trend — every recorded weight, for the trend chart.
+// GET /api/weight-trend — every recorded weight, for the trend chart, for
+// Bro or Baby (the app says who in the X-Health-User header; anything else is Bro).
 //
-// Upstream: the "Health - Return Trend" workflow on Alpha Intelligence. It only
-// READS the health Google Sheet (first tab, columns A and B) and returns
-// outputs.records = [{ date: "YYYY-MM-DD", weight_kg: 69.8 }, ...] for every
-// row that has both a date and a weight. No inputs, nothing is written.
+// Upstream workflows on Alpha Intelligence. Both only READ the health Google
+// Sheet (columns A and B) and return outputs.records =
+// [{ date: "YYYY-MM-DD", weight_kg: 69.8 }, ...] for every row that has both
+// a date and a weight. No inputs, nothing is written.
+//   Bro  — "Health - Return Trend" (32001): first tab.
+//   Baby — "Health - Return Trend BB" (32009): second tab.
 //
 // Environment variables (Vercel → Project → Settings → Environment Variables):
-//   WEIGHT_TREND_API_TOKEN  required; sent as "Authorization: Bearer <token>"
-//   WEIGHT_TREND_API_URL    optional override of the workflow run endpoint
+//   WEIGHT_TREND_API_TOKEN       Bro's token; sent as "Authorization: Bearer <token>"
+//   WEIGHT_TREND_API_URL         optional override of Bro's workflow endpoint
+//   BABY_WEIGHT_TREND_API_TOKEN  Baby's token
+//   BABY_WEIGHT_TREND_API_URL    optional override of Baby's workflow endpoint
 //
-// Without WEIGHT_TREND_API_TOKEN the function answers with mock records.
+// Without the user's token the function answers with mock records.
 
-const DEFAULT_API_URL = 'https://ai.insea.io/api/workflows/32001/run';
+const TARGETS = {
+  bro: { url: 'https://ai.insea.io/api/workflows/32001/run', tokenEnv: 'WEIGHT_TREND_API_TOKEN', urlEnv: 'WEIGHT_TREND_API_URL', mockStart: 69.8 },
+  baby: { url: 'https://ai.insea.io/api/workflows/32009/run', tokenEnv: 'BABY_WEIGHT_TREND_API_TOKEN', urlEnv: 'BABY_WEIGHT_TREND_API_URL', mockStart: 55.6 },
+};
 const UPSTREAM_TIMEOUT_MS = 25_000;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-export async function GET() {
-  const token = process.env.WEIGHT_TREND_API_TOKEN;
+export async function GET(request) {
+  const user = request?.headers?.get('x-health-user') === 'baby' ? 'baby' : 'bro';
+  const target = TARGETS[user];
+  const token = process.env[target.tokenEnv];
   if (!token) {
     await new Promise((resolve) => setTimeout(resolve, 900));
-    return json({ ok: true, mock: true, records: mockRecords() });
+    return json({ ok: true, mock: true, user, records: mockRecords(target.mockStart) });
   }
 
   let upstream;
   try {
-    upstream = await fetch(process.env.WEIGHT_TREND_API_URL || DEFAULT_API_URL, {
+    upstream = await fetch(process.env[target.urlEnv] || target.url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: '{}',
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
   } catch (err) {
-    console.error('weight trend upstream request failed', err);
+    console.error('weight trend upstream request failed', user, err);
     const timedOut = err?.name === 'TimeoutError';
     return json({ ok: false, error: timedOut ? '读取超时了，再试一次吧' : '连不上数据服务' }, 502);
   }
@@ -40,17 +50,17 @@ export async function GET() {
   const requestId = result?.request_id;
 
   if (upstream.status === 401 || upstream.status === 403) {
-    console.error('weight trend upstream auth failed', upstream.status, requestId, result?.error);
+    console.error('weight trend upstream auth failed', user, upstream.status, requestId, result?.error);
     return json({ ok: false, error: 'API token 无效或没有权限' }, 502);
   }
   if (!upstream.ok || result?.data?.status !== 'succeeded') {
-    console.error('weight trend upstream error', upstream.status, requestId, result?.data?.status, result?.error);
+    console.error('weight trend upstream error', user, upstream.status, requestId, result?.data?.status, result?.error);
     return json({ ok: false, error: '没能读到体重记录，再试一次吧' }, 502);
   }
 
   const raw = result.data.outputs?.records;
   if (!Array.isArray(raw)) {
-    console.error('weight trend returned no records', requestId, result.data.outputs);
+    console.error('weight trend returned no records', user, requestId, result.data.outputs);
     return json({ ok: false, error: '没能读到体重记录' }, 502);
   }
 
@@ -65,13 +75,13 @@ export async function GET() {
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([date, weightKg]) => ({ date, weightKg }));
 
-  return json({ ok: true, records, requestId });
+  return json({ ok: true, user, records, requestId });
 }
 
-function mockRecords() {
+function mockRecords(startKg) {
   const out = [];
   const start = new Date(Date.UTC(2026, 11, 14));
-  let w = 69.8;
+  let w = startKg;
   for (let i = 0; i < 18; i += 1) {
     const d = new Date(start.getTime() + i * 86_400_000);
     out.push({ date: d.toISOString().slice(0, 10), weightKg: Math.round(w * 20) / 20 });
