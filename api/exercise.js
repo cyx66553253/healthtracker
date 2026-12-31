@@ -3,16 +3,14 @@
 // Request (JSON): { "exercise": "跑步机" | "哑铃弯举", "amount": 45 }
 //   跑步机: minutes, at least 10, in steps of 5
 //   哑铃弯举: sets, a whole number, at least 1
-// amount is today's running total, so these limits are wider than one card's.
+// amount is exactly the value on the exercise card; it is passed through unchanged.
 //
 // Upstream: the "Add Exercise" workflow on Alpha Intelligence. It finds today's
 // row (Singapore date) on the first tab of the health Google Sheet and
-// OVERWRITES the exercise's cell with a ratio: 跑步机 minutes ÷ 60 → column H,
-// 哑铃弯举 sets ÷ 5 → column J. outputs.success === true only when the write
-// is confirmed. Invalid amounts are rejected before the sheet is touched.
-//
-// Because it overwrites, the app sends today's running total (what this phone
-// already recorded today + the new card), and resending the same total is safe.
+// OVERWRITES the exercise's cell with a ratio it computes itself: 跑步机
+// minutes ÷ 60 → column H, 哑铃弯举 sets × 0.05 → column I (workflow v1.2).
+// outputs.success === true only when the write is confirmed. Invalid amounts
+// are rejected before the sheet is touched. Resending the same value is safe.
 //
 // Environment variables (Vercel → Project → Settings → Environment Variables):
 //   EXERCISE_API_TOKEN  required; sent as "Authorization: Bearer <token>"
@@ -61,7 +59,7 @@ export async function POST(request) {
     });
   } catch (err) {
     console.error('exercise upstream request failed', err);
-    return json({ ok: false, unknown: true, error: '没有收到确认，可以直接再点一次（会写成同样的总量，不会重复）' }, 502);
+    return json({ ok: false, unknown: true, error: '没有收到确认，可以直接再点一次（会写成同样的数值，不会重复）' }, 502);
   }
 
   const result = await readJson(upstream);
@@ -73,7 +71,7 @@ export async function POST(request) {
   }
   if (!upstream.ok || result?.data?.status !== 'succeeded') {
     console.error('exercise upstream error', upstream.status, requestId, result?.data?.status, result?.error);
-    return json({ ok: false, unknown: true, error: '没有收到确认，可以直接再点一次（会写成同样的总量，不会重复）' }, 502);
+    return json({ ok: false, unknown: true, error: '没有收到确认，可以直接再点一次（会写成同样的数值，不会重复）' }, 502);
   }
 
   const out = result.data.outputs ?? {};

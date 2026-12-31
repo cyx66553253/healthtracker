@@ -3,18 +3,17 @@
 //      its own card under the buttons, shown with its illustration.
 //   2. After the workout, confirm the minutes / sets on the card, then "记录".
 //
-// The sheet keeps ONE value per exercise per day and /api/exercise overwrites
-// it, so cards add up on this phone: the app sends today's running total
-// (what this phone already recorded today + this card). Writes are queued, so
-// the total is always computed after the previous write has landed, and
-// resending the same total after an unknown result is harmless.
+// "记录" sends exactly the card's value (12 组 → 12, 55 分钟 → 55); the app
+// does not add or convert anything. The workflow overwrites today's cell for
+// that exercise, so resending the same value after an unknown result is
+// harmless, and a second card of the same exercise on the same day replaces
+// the first one's value in the sheet.
 
 import { toast } from './toast.js';
 import { FLY_OUT_MS, sleep, newId, el, insertCard, collapseCard, enqueueWrite } from './cards.js';
 import { createLoader } from './loaders.js';
 
 const STORE_KEY = 'ht:pendingExercises';
-const TOTALS_KEY = 'ht:exerciseTotals';
 const SHEET_ANIMATION_MS = 320;
 
 const TYPES = {
@@ -56,31 +55,8 @@ function forgetExercise(id) {
   saveExercises();
 }
 
-// ---------- today's totals recorded from this phone ----------
-
-function todayKey() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-function loadTotals() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(TOTALS_KEY));
-    return saved && saved.date === todayKey() && saved.totals ? saved.totals : {};
-  } catch {
-    return {};
-  }
-}
-
-function recordedToday(exercise) {
-  return Number(loadTotals()[exercise]) || 0;
-}
-
-function setRecordedToday(exercise, total) {
-  const totals = loadTotals();
-  totals[exercise] = total;
-  localStorage.setItem(TOTALS_KEY, JSON.stringify({ date: todayKey(), totals }));
-}
+// earlier versions kept a per-day running total here; it is no longer used
+localStorage.removeItem('ht:exerciseTotals');
 
 // ---------- sheet ----------
 
@@ -198,16 +174,11 @@ async function onRecord(card, item, controls) {
 
   let result;
   try {
-    result = await enqueueWrite(async () => {
-      // computed inside the queue, after any earlier exercise write has landed
-      const total = recordedToday(item.exercise) + item.amount;
-      const res = await sendExercise(item.exercise, total);
-      if (res.ok) setRecordedToday(item.exercise, total);
-      return { ...res, total };
-    });
+    // the card's own value, unchanged
+    result = await enqueueWrite(() => sendExercise(item.exercise, item.amount));
   } catch (err) {
     console.error(err);
-    result = { ok: false, unknown: true, error: '网络中断了，可以直接再点一次（会写成同样的总量，不会重复）' };
+    result = { ok: false, unknown: true, error: '网络中断了，可以直接再点一次（会写成同样的数值，不会重复）' };
   }
 
   if (!result.ok) {
@@ -228,7 +199,7 @@ async function onRecord(card, item, controls) {
   await collapseCard(card);
   forgetExercise(item.id);
 
-  const detail = `${item.exercise} +${item.amount} ${type.unit} · 今天共 ${result.total} ${type.unit}`;
+  const detail = `${item.exercise} ${item.amount} ${type.unit}`;
   if (result.mock) toast.info('模拟记录', `${detail}，未真正写入`);
   else toast.success('记录成功', detail);
 }
