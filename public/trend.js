@@ -160,13 +160,16 @@ function draw(animate) {
   const delta = Math.round((last.weightKg - first.weightKg) * 100) / 100;
   const deltaEl = $('trend-delta');
   deltaEl.className = `trend-hero__delta${delta < 0 ? ' is-down' : delta > 0 ? ' is-up' : ''}`;
+  // how far back the comparison point is, counted from the latest record
+  const daysBack = Math.round((Date.parse(last.date) - Date.parse(first.date)) / DAY_MS);
+  const ago = daysBack === 1 ? '昨天' : ` ${daysBack} 天前`;
   deltaEl.textContent = rows.length < 2
     ? '再多记几天就能看出趋势啦'
     : delta < 0
-      ? `比 ${md(first.date)} 轻了 ${kg(-delta)} kg`
+      ? `比${ago}轻了 ${kg(-delta)} kg`
       : delta > 0
-        ? `比 ${md(first.date)} 重了 ${kg(delta)} kg`
-        : `和 ${md(first.date)} 一样`;
+        ? `比${ago}重了 ${kg(delta)} kg`
+        : `和${ago}一样`;
 
   const weights = rows.map((r) => r.weightKg);
   const min = Math.min(...weights);
