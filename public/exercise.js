@@ -20,6 +20,7 @@ const STORE_KEY = 'ht:pendingExercises';
 const SHEET_ANIMATION_MS = 320;
 const WALK_KCAL_PER_5_MIN = 14;
 
+// art / img:  an SVG drawing from the sprite, or a picture in public/art (Baby's cats)
 // kcalPerUnit: Bro's rough burn estimate shown on the card ("约 …")
 // kcalFor:     Baby's exact kcal, the amount her sheet gets ("共 …")
 // editable:    the amount can be typed in, not only stepped
@@ -30,8 +31,8 @@ const TYPES_BY_USER = {
     哑铃弯举: { art: 'art-curl', loader: 'curl', tag: '重量训练', hint: '3 组起', kcalPerUnit: 4.5, unit: '组', unitNote: '（每组双手12次）', label: '组数', min: 3, step: 3, max: 60, initial: 6 },
   },
   baby: {
-    健身房: { art: 'art-gym-girl', loader: 'gym', tag: '综合训练', hint: '综合训练', unit: 'kcal', label: '消耗', min: 10, step: 10, max: 2000, initial: 200, editable: true, adds: true },
-    走路: { art: 'art-walk-girl', loader: 'walk', tag: '慢走', hint: '10 分钟起', kcalFor: (minutes) => (minutes / 5) * WALK_KCAL_PER_5_MIN, unit: '分钟', label: '时长', min: 10, step: 5, max: 240, initial: 30, adds: true },
+    健身房: { img: '/art/gym-cat.webp', loader: 'gym', tag: '综合训练', hint: '综合训练', unit: 'kcal', label: '消耗', min: 10, step: 10, max: 2000, initial: 200, editable: true, adds: true },
+    走路: { img: '/art/walk-cat.webp', loader: 'walk', tag: '慢走', hint: '10 分钟起', kcalFor: (minutes) => (minutes / 5) * WALK_KCAL_PER_5_MIN, unit: '分钟', label: '时长', min: 10, step: 5, max: 240, initial: 30, adds: true },
   },
 };
 const types = () => TYPES_BY_USER[currentUser()];
@@ -75,6 +76,11 @@ localStorage.removeItem('ht:exerciseTotals');
 
 // ---------- sheet ----------
 
+const artFor = (type) =>
+  type.img
+    ? `<img src="${type.img}" alt="" decoding="async" draggable="false" />`
+    : `<svg viewBox="0 0 120 96" aria-hidden="true"><use href="#${type.art}" /></svg>`;
+
 // the exercise choices for whoever is using the app; the first one is preselected
 function renderTypes() {
   typeBox.replaceChildren(
@@ -86,7 +92,7 @@ function renderTypes() {
       input.value = name;
       input.checked = i === 0;
       const art = el('span', 'exercise-type__art');
-      art.innerHTML = `<svg viewBox="0 0 120 96" aria-hidden="true"><use href="#${type.art}" /></svg>`;
+      art.innerHTML = artFor(type);
       option.append(input, art, el('span', 'exercise-type__name', name), el('span', 'exercise-type__hint', type.hint));
       return option;
     }),
@@ -133,7 +139,7 @@ function createExerciseCard(item, { animate = false } = {}) {
   card.addEventListener('animationend', (e) => e.target === card && card.classList.remove('is-new'));
 
   const art = el('div', 'food-card__photo food-card__photo--art');
-  art.innerHTML = `<svg viewBox="0 0 120 96" aria-hidden="true"><use href="#${type.art}" /></svg>`;
+  art.innerHTML = artFor(type);
 
   const body = el('div', 'food-card__body');
   const name = el('h3', 'food-card__name', item.exercise);

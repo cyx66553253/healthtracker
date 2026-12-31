@@ -1658,9 +1658,18 @@ html[data-user="baby"] .user-switch__thumb {
   aspect-ratio: 120 / 96;
 }
 
-.exercise-type__art svg {
+.exercise-type__art svg,
+.exercise-type__art img {
+  display: block;
   width: 100%;
   height: 100%;
+}
+
+/* Baby's cats are pictures: keep the whole cat in the frame */
+.exercise-type__art img,
+.food-card__photo--art img {
+  object-fit: contain;
+  -webkit-user-drag: none;
 }
 
 .exercise-type__name {
@@ -1690,7 +1699,8 @@ html[data-user="baby"] .user-switch__thumb {
   background: #eaf3ff;
 }
 
-.food-card__photo--art svg {
+.food-card__photo--art svg,
+.food-card__photo--art img {
   width: 100%;
   height: 100%;
 }
